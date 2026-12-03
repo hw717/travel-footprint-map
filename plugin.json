@@ -1,0 +1,14 @@
+{
+  "name": "travel-footprint-map",
+  "displayName": "Travel Footprint Map",
+  "version": "1.0.0",
+  "description": "Generate publication-grade editorial travel footprint maps (high-DPI PNG, standalone HTML, and real OSM GeoJSON routes) from tables, natural language, or ticket screenshots.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://github.com/hw717/travel-footprint-map",
+  "repository": "https://github.com/hw717/travel-footprint-map",
+  "suggestedPrompts": [
+    "根据我的行程表生成一张编辑级旅游足迹图",
+    "把这段文字行程整理并绘制成真实铁路/公路/航班轨迹图",
+    "读取我上传的机票和火车票截图，直接输出高分辨率旅行足迹海报"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "editorial-warm": {
+    "description": "Warm editorial atlas (terracotta crimson flights, amethyst purple rail, warm ochre bus, amber car).",
+    "paper": "#FAF8F5",
+    "land": "#F4F2EC",
+    "water": "#C8DEE4",
+    "water_label": "#5B8290",
+    "ink": "#24221F",
+    "ink_muted": "#6A655D",
+    "border_subtle": "#E5E0D7",
+    "modes": {
+      "flight":     { "color": "#BD4B45", "label_color": "#9E3833", "dashed": true,  "default_zh": "航班",     "default_en": "Flight" },
+      "rail":       { "casing": "#3E2052", "fill": "#9E66C0", "label_color": "#6B3A8A", "default_zh": "铁路",     "default_en": "Rail" },
+      "rail_hsr":   { "casing": "#3E2052", "fill": "#9E66C0", "label_color": "#6B3A8A", "default_zh": "高速铁路", "default_en": "High-Speed Rail" },
+      "rail_ic":    { "casing": "#1E3F5E", "fill": "#4594D6", "label_color": "#1E5C94", "default_zh": "城际铁路", "default_en": "Intercity Rail" },
+      "rail_local": { "casing": "#1E402E", "fill": "#47966B", "label_color": "#1E5A3B", "default_zh": "区域铁路", "default_en": "Regional Rail" },
+      "bus":        { "casing": "#5C4115", "fill": "#DFAB42", "label_color": "#8F6516", "default_zh": "大巴",     "default_en": "Coach / Bus" },
+      "car":        { "casing": "#6B3510", "fill": "#E88B38", "label_color": "#9B4F14", "default_zh": "自驾",     "default_en": "Driving" },
+      "bike":       { "casing": "#1C4D43", "fill": "#4FA895", "label_color": "#1F6B5D", "default_zh": "骑行",     "default_en": "Cycling" },
+      "ferry":      { "casing": "#1D4A5E", "fill": "#4FA3B8", "label_color": "#1E667A", "dashed": false, "default_zh": "轮渡", "default_en": "Ferry / Boat" },
+      "walk":       { "casing": "#4F4636", "fill": "#A89674", "label_color": "#695C44", "dashed": true,  "default_zh": "徒步",     "default_en": "Hiking" }
+    }
+  },
+  "editorial-nordic": {
+    "description": "Nordic railway atlas (deep teal flights, cobalt IC rail, pine RE rail, amethyst ICE rail).",
+    "paper": "#FAF8F5",
+    "land": "#F4F2EC",
+    "water": "#C8DEE4",
+    "water_label": "#5E8491",
+    "ink": "#262421",
+    "ink_muted": "#6A655D",
+    "border_subtle": "#E5E0D7",
+    "modes": {
+      "flight":     { "color": "#2D6B73", "label_color": "#215960", "dashed": true,  "default_zh": "航班",     "default_en": "Flight" },
+      "rail":       { "casing": "#3F2152", "fill": "#A36BC4", "label_color": "#643382", "default_zh": "铁路",     "default_en": "Rail" },
+      "rail_hsr":   { "casing": "#3F2152", "fill": "#A36BC4", "label_color": "#643382", "default_zh": "城际快车", "default_en": "Express Rail" },
+      "rail_ic":    { "casing": "#1E3F5E", "fill": "#4594D6", "label_color": "#1E5C94", "default_zh": "城际铁路", "default_en": "Intercity (IC)" },
+      "rail_local": { "casing": "#1E402E", "fill": "#47966B", "label_color": "#1E5A3B", "default_zh": "区域铁路", "default_en": "Regional (RE / S)" },
+      "bus":        { "casing": "#5C4115", "fill": "#DFAB42", "label_color": "#8F6516", "default_zh": "大巴",     "default_en": "Bus" },
+      "car":        { "casing": "#6B3510", "fill": "#E88B38", "label_color": "#9B4F14", "default_zh": "自驾",     "default_en": "Driving" },
+      "bike":       { "casing": "#1C4D43", "fill": "#4FA895", "label_color": "#1F6B5D", "default_zh": "骑行",     "default_en": "Cycling" },
+      "ferry":      { "casing": "#1D4A5E", "fill": "#4FA3B8", "label_color": "#1E667A", "dashed": false, "default_zh": "轮渡", "default_en": "Ferry" },
+      "walk":       { "casing": "#4F4636", "fill": "#A89674", "label_color": "#695C44", "dashed": true,  "default_zh": "徒步",     "default_en": "Hiking" }
+    }
+  },
+  "classic-atlas": {
+    "description": "Muted vintage print atlas palette with soft slate and sienna accents.",
+    "paper": "#F8F5EE",
+    "land": "#EFECE2",
+    "water": "#C4D6DC",
+    "water_label": "#557682",
+    "ink": "#252320",
+    "ink_muted": "#666056",
+    "border_subtle": "#DCD6C9",
+    "modes": {
+      "flight":     { "color": "#9C463D", "label_color": "#7F342C", "dashed": true,  "default_zh": "航班",     "default_en": "Flight" },
+      "rail":       { "casing": "#2B3D52", "fill": "#5A7D9E", "label_color": "#34506B", "default_zh": "铁路",     "default_en": "Rail" },
+      "rail_hsr":   { "casing": "#4A2A4E", "fill": "#8E5E99", "label_color": "#5E3966", "default_zh": "高速铁路", "default_en": "High-Speed Rail" },
+      "rail_ic":    { "casing": "#254057", "fill": "#5282AB", "label_color": "#2E587A", "default_zh": "城际铁路", "default_en": "Intercity Rail" },
+      "rail_local": { "casing": "#2A4736", "fill": "#5B8F6F", "label_color": "#336146", "default_zh": "区域铁路", "default_en": "Regional Rail" },
+      "bus":        { "casing": "#5E481F", "fill": "#C99F49", "label_color": "#82621F", "default_zh": "大巴",     "default_en": "Bus" },
+      "car":        { "casing": "#6B3E1E", "fill": "#CC7D45", "label_color": "#8F4F22", "default_zh": "自驾",     "default_en": "Driving" },
+      "bike":       { "casing": "#244F48", "fill": "#5A9B8E", "label_color": "#2D6B60", "default_zh": "骑行",     "default_en": "Cycling" },
+      "ferry":      { "casing": "#244C5C", "fill": "#5B95AB", "label_color": "#2D647A", "dashed": false, "default_zh": "轮渡", "default_en": "Ferry" },
+      "walk":       { "casing": "#4A4338", "fill": "#968A73", "label_color": "#615847", "dashed": true,  "default_zh": "徒步",     "default_en": "Hiking" }
+    }
+  }
+}

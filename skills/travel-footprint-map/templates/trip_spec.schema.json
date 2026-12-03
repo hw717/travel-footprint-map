@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/hw717/travel-footprint-map/main/skills/travel-footprint-map/templates/trip_spec.schema.json",
+  "title": "Travel Footprint Map TripSpec",
+  "description": "Canonical travel itinerary and cartographic layout specification used by both the AI Agent Skill and future Web/Mini-Program renderers.",
+  "type": "object",
+  "required": ["title", "legs"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "default": "1.0"
+    },
+    "title": {
+      "type": "string",
+      "description": "Main map title (e.g., '西班牙之旅', 'Alps Rail Loop')."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Date range or trip subtitle shown beside/above the main title (e.g., '2025年12月 · 12月19日—29日')."
+    },
+    "language": {
+      "type": "string",
+      "enum": ["auto", "zh", "en"],
+      "default": "auto",
+      "description": "'zh' renders Chinese UI + bilingual (Chinese + local) city labels; 'en' renders English UI + local/English labels; 'auto' infers from title/names."
+    },
+    "theme": {
+      "type": "string",
+      "enum": ["editorial-warm", "editorial-nordic", "classic-atlas"],
+      "default": "editorial-warm",
+      "description": "editorial-warm = terracotta crimson flights + purple rail + golden bus (default); editorial-nordic = deep teal flights + blue/green/purple rail; classic-atlas = muted ink palette."
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["auto", "landscape", "portrait"],
+      "default": "auto",
+      "description": "landscape = wide map + bottom editorial footer; portrait = tall map + right editorial sidebar with vertical serif title."
+    },
+    "canvas": {
+      "type": "object",
+      "properties": {
+        "width": { "type": ["integer", "null"], "minimum": 800, "maximum": 3600 },
+        "height": { "type": ["integer", "null"], "minimum": 600, "maximum": 3600 },
+        "scale": { "type": "number", "default": 2, "minimum": 1, "maximum": 3 }
+      }
+    },
+    "viewport": {
+      "type": "object",
+      "properties": {
+        "center": {
+          "type": ["array", "null"],
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[lon, lat] override for main map center."
+        },
+        "zoom": { "type": ["number", "null"] },
+        "padding_ratio": { "type": "number", "default": 0.14 },
+        "auto_clip_outliers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically classify a distant gateway origin/return airport as off_map so the destination region fills the canvas cleanly."
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "show_reference_cities": { "type": "boolean", "default": true },
+        "max_reference_cities": { "type": "integer", "default": 16, "minimum": 0, "maximum": 40 },
+        "show_country_flags": { "type": "boolean", "default": true },
+        "show_water_labels": { "type": "boolean", "default": true },
+        "show_times": { "type": "boolean", "default": true },
+        "show_route_codes": { "type": "boolean", "default": true },
+        "show_elevation": { "type": "boolean", "default": false },
+        "show_distance": { "type": "boolean", "default": false },
+        "show_attribution": { "type": "boolean", "default": true },
+        "footer_columns": { "type": ["string", "integer"], "default": "auto" },
+        "relief_opacity": { "type": "number", "default": 0.25, "minimum": 0, "maximum": 0.6 },
+        "border_legend_label": { "type": ["string", "null"], "default": null }
+      }
+    },
+    "stops": {
+      "type": "array",
+      "description": "Optional explicit metadata & coordinates for visited places, transit hubs, airports, landmarks, or passes. Missing stops referenced in legs are auto-created and geocoded.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "name_zh": { "type": "string" },
+          "name_local": { "type": "string" },
+          "lat": { "type": ["number", "null"] },
+          "lon": { "type": ["number", "null"] },
+          "country": { "type": ["string", "null"], "description": "ISO 3166-1 alpha-2 country code (e.g. ES, DE, JP, CN)." },
+          "role": {
+            "type": "string",
+            "enum": ["visited", "hub", "airport", "landmark", "pass"],
+            "default": "visited"
+          },
+          "iata": { "type": ["string", "null"] },
+          "airport_lat": { "type": ["number", "null"] },
+          "airport_lon": { "type": ["number", "null"] },
+          "elevation_m": { "type": ["integer", "null"] },
+          "off_map": { "type": "boolean", "default": false },
+          "label": {
+            "type": "object",
+            "properties": {
+              "dx": { "type": ["number", "null"] },
+              "dy": { "type": ["number", "null"] },
+              "anchor": { "type": ["string", "null"], "enum": ["start", "middle", "end", null] },
+              "hidden": { "type": "boolean", "default": false },
+              "airport_dx": { "type": ["number", "null"] },
+              "airport_dy": { "type": ["number", "null"] },
+              "airport_anchor": { "type": ["string", "null"], "enum": ["start", "middle", "end", null] }
+            }
+          }
+        }
+      }
+    },
+    "legs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "mode"],
+        "properties": {
+          "id": { "type": "string" },
+          "date": { "type": "string", "description": "Date string such as '2026-05-01' or '5月1日'." },
+          "day_label": { "type": "string", "description": "Day marker such as 'Day 1' or '第 1 天'." },
+          "from": { "type": "string", "description": "Stop id or place name." },
+          "to": { "type": "string", "description": "Stop id or place name." },
+          "via": {
+            "type": "array",
+            "description": "Optional intermediate cities/stations (string names or [lat, lon] pairs).",
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              ]
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["flight", "rail", "rail_hsr", "rail_ic", "rail_local", "bus", "car", "bike", "ferry", "walk"]
+          },
+          "mode_label": { "type": ["string", "null"], "description": "Optional custom legend text for this mode (e.g. '城际快车 (ICE)', '大巴 (ALSA)')." },
+          "code": { "type": "string", "description": "Flight/train/bus service number (e.g. 'ICE 545', 'KL 1780', 'ALSA 7780')." },
+          "time": { "type": "string", "description": "Departure-arrival schedule (e.g. '10:35–12:35')." },
+          "round_trip": { "type": "boolean", "default": false },
+          "notes": { "type": "string", "description": "Optional remarks or via summary for itinerary table." },
+          "color": { "type": ["string", "null"], "description": "Optional hex color override for this leg." },
+          "flight_bend": { "type": ["number", "null"], "description": "Optional perpendicular airway curvature in degrees." },
+          "waypoints_coords": {
+            "type": ["array", "null"],
+            "description": "Optional explicit [[lat, lon], ...] sequence overriding geocoded waypoints for routing.",
+            "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+          },
+          "label": {
+            "type": "object",
+            "properties": {
+              "frac": { "type": ["number", "null"], "minimum": 0.05, "maximum": 0.95 },
+              "dx": { "type": ["number", "null"] },
+              "dy": { "type": ["number", "null"] },
+              "anchor": { "type": ["string", "null"], "enum": ["start", "middle", "end", null] },
+              "text": { "type": ["string", "null"] },
+              "hidden": { "type": "boolean", "default": false }
+            }
+          }
+        }
+      }
+    },
+    "stays": {
+      "type": "array",
+      "description": "Optional stay-day notes (e.g., multi-day city stays with no intercity movement).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day_label": { "type": "string" },
+          "date_range": { "type": "string" },
+          "city": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "inset": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "string", "enum": ["auto"] }
+          ],
+          "default": "auto"
+        },
+        "title": { "type": ["string", "null"] },
+        "subtitle": { "type": ["string", "null"] },
+        "bounds": {
+          "type": ["array", "null"],
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[west, south, east, north] in WGS84 degrees."
+        },
+        "position": {
+          "type": "string",
+          "enum": ["auto", "bottom-right", "bottom-left", "top-left", "top-right"],
+          "default": "auto"
+        },
+        "width": { "type": "integer", "default": 620 },
+        "height": { "type": "integer", "default": 320 },
+        "stop_ids": {
+          "type": ["array", "null"],
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "description": "Optional additional or overridden map context elements.",
+      "properties": {
+        "reference_cities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["lat", "lon"],
+            "properties": {
+              "zh": { "type": "string" },
+              "local": { "type": "string" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" },
+              "dx": { "type": ["number", "null"] },
+              "dy": { "type": ["number", "null"] },
+              "anchor": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "countries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "label", "lat", "lon"],
+            "properties": {
+              "code": { "type": "string" },
+              "label": { "type": "string" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" }
+            }
+          }
+        },
+        "water_labels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "lat", "lon"],
+            "properties": {
+              "text": { "type": "string" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" },
+              "size": { "type": "number", "default": 15 },
+              "rotate": { "type": "number", "default": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

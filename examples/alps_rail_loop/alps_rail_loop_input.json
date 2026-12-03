@@ -1,0 +1,198 @@
+{
+  "version": "1.0",
+  "title": "阿尔卑斯铁道环线",
+  "subtitle": "2026年6月 · 6月12日—18日",
+  "language": "zh",
+  "theme": "editorial-warm",
+  "layout": "landscape",
+  "options": {
+    "show_reference_cities": true,
+    "max_reference_cities": 16,
+    "show_country_flags": true,
+    "show_water_labels": true,
+    "show_times": true,
+    "show_route_codes": true,
+    "relief_opacity": 0.32
+  },
+  "stops": [
+    {
+      "id": "paris",
+      "name_zh": "巴黎",
+      "name_local": "Paris",
+      "lat": 48.8443,
+      "lon": 2.3744,
+      "country": "FR",
+      "role": "visited",
+      "iata": "ORY",
+      "airport_lat": 48.7262,
+      "airport_lon": 2.3652
+    },
+    {
+      "id": "basel",
+      "name_zh": "巴塞尔",
+      "name_local": "Basel",
+      "lat": 47.5474,
+      "lon": 7.5896,
+      "country": "CH",
+      "role": "hub"
+    },
+    {
+      "id": "zurich",
+      "name_zh": "苏黎世",
+      "name_local": "Zürich",
+      "lat": 47.3779,
+      "lon": 8.5402,
+      "country": "CH",
+      "role": "visited"
+    },
+    {
+      "id": "lucerne",
+      "name_zh": "卢塞恩",
+      "name_local": "Luzern",
+      "lat": 47.0502,
+      "lon": 8.3102,
+      "country": "CH",
+      "role": "visited"
+    },
+    {
+      "id": "interlaken",
+      "name_zh": "因特拉肯",
+      "name_local": "Interlaken",
+      "lat": 46.6905,
+      "lon": 7.8689,
+      "country": "CH",
+      "role": "visited"
+    },
+    {
+      "id": "grindelwald",
+      "name_zh": "格林德瓦",
+      "name_local": "Grindelwald",
+      "lat": 46.6242,
+      "lon": 8.0341,
+      "country": "CH",
+      "role": "visited"
+    },
+    {
+      "id": "milan",
+      "name_zh": "米兰",
+      "name_local": "Milano",
+      "lat": 45.4859,
+      "lon": 9.2043,
+      "country": "IT",
+      "role": "visited"
+    },
+    {
+      "id": "nice",
+      "name_zh": "尼斯",
+      "name_local": "Nice",
+      "lat": 43.7046,
+      "lon": 7.2619,
+      "country": "FR",
+      "role": "visited",
+      "iata": "NCE",
+      "airport_lat": 43.6584,
+      "airport_lon": 7.2159
+    }
+  ],
+  "legs": [
+    {
+      "id": "leg_1_paris_zurich",
+      "date": "2026-06-12",
+      "day_label": "Day 1",
+      "from": "paris",
+      "to": "zurich",
+      "via": [[47.5474, 7.5896]],
+      "mode": "rail_hsr",
+      "mode_label": "高铁 (TGV)",
+      "code": "TGV 9211",
+      "time": "07:22–11:26",
+      "notes": "经巴塞尔"
+    },
+    {
+      "id": "leg_2_zurich_lucerne",
+      "date": "2026-06-13",
+      "day_label": "Day 2",
+      "from": "zurich",
+      "to": "lucerne",
+      "mode": "rail_ic",
+      "mode_label": "瑞士城际 (IR / EC)",
+      "code": "IR 75",
+      "time": "09:04–09:45"
+    },
+    {
+      "id": "leg_3_lucerne_interlaken",
+      "date": "2026-06-14",
+      "day_label": "Day 3",
+      "from": "lucerne",
+      "to": "interlaken",
+      "mode": "rail_local",
+      "mode_label": "山地铁路 (PE / BOB)",
+      "code": "PE",
+      "time": "10:06–11:55",
+      "notes": "金色山口快线"
+    },
+    {
+      "id": "leg_4_interlaken_grindelwald",
+      "date": "2026-06-14",
+      "day_label": "Day 3",
+      "from": "interlaken",
+      "to": "grindelwald",
+      "mode": "rail_local",
+      "code": "BOB",
+      "round_trip": true
+    },
+    {
+      "id": "leg_5_interlaken_milan",
+      "date": "2026-06-15",
+      "day_label": "Day 4",
+      "from": "interlaken",
+      "to": "milan",
+      "via": [[46.6865, 7.6802], [46.3194, 7.9881], [46.1157, 8.2966]],
+      "mode": "rail_ic",
+      "code": "EC 51",
+      "time": "09:00–12:40",
+      "notes": "经施皮茨、布里格、多莫多索拉"
+    },
+    {
+      "id": "leg_6_milan_nice",
+      "date": "2026-06-17",
+      "day_label": "Day 6",
+      "from": "milan",
+      "to": "nice",
+      "via": [[44.4056, 8.9463]],
+      "mode": "bus",
+      "mode_label": "大巴 (FlixBus)",
+      "code": "FlixBus 412",
+      "time": "08:30–13:45",
+      "notes": "经热那亚沿海公路"
+    },
+    {
+      "id": "leg_7_nice_paris",
+      "date": "2026-06-18",
+      "day_label": "Day 7",
+      "from": "nice",
+      "to": "paris",
+      "mode": "flight",
+      "code": "AF 7305",
+      "time": "18:20–19:50",
+      "flight_bend": -0.55
+    }
+  ],
+  "stays": [
+    {
+      "day_label": "Day 5",
+      "date_range": "2026-06-16",
+      "city": "米兰",
+      "note": "米兰停留"
+    }
+  ],
+  "inset": {
+    "enabled": true,
+    "title": "瑞士中部与伯尔尼高地 · Zentralschweiz",
+    "subtitle": "Day 2–3 湖区与少女峰铁道放大图",
+    "stop_ids": ["zurich", "lucerne", "interlaken", "grindelwald"],
+    "position": "bottom-left",
+    "width": 560,
+    "height": 300
+  }
+}

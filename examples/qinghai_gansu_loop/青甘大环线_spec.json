@@ -1,0 +1,300 @@
+{
+  "version": "1.0",
+  "title": "青甘大环线",
+  "subtitle": "2026年8月 · 8月8日—15日",
+  "language": "zh",
+  "theme": "editorial-nordic",
+  "layout": "portrait",
+  "canvas": {
+    "width": 1480,
+    "height": 1420,
+    "scale": 2
+  },
+  "viewport": {
+    "center": [99.35, 38.30],
+    "zoom": 5.98,
+    "auto_clip_outliers": false
+  },
+  "options": {
+    "show_reference_cities": true,
+    "max_reference_cities": 10,
+    "show_country_flags": false,
+    "show_water_labels": true,
+    "show_times": true,
+    "show_route_codes": true,
+    "show_elevation": true,
+    "show_distance": true,
+    "relief_opacity": 0.36
+  },
+  "stops": [
+    {
+      "id": "beijing",
+      "name_zh": "北京首都",
+      "name_local": "Beijing PEK",
+      "lat": 40.0799,
+      "lon": 116.6031,
+      "country": "CN",
+      "role": "airport",
+      "iata": "PEK",
+      "off_map": true
+    },
+    {
+      "id": "lanzhou",
+      "name_zh": "兰州",
+      "name_local": "Lanzhou",
+      "lat": 36.0611,
+      "lon": 103.8343,
+      "country": "CN",
+      "role": "visited",
+      "iata": "LHW",
+      "airport_lat": 36.5152,
+      "airport_lon": 103.6206,
+      "elevation_m": 1520,
+      "label": {
+        "dx": 14,
+        "dy": 4,
+        "anchor": "start",
+        "airport_dx": -12,
+        "airport_dy": 14,
+        "airport_anchor": "end"
+      }
+    },
+    {
+      "id": "wuwei",
+      "name_zh": "武威",
+      "name_local": "Wuwei",
+      "lat": 37.9283,
+      "lon": 102.6380,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 1530
+    },
+    {
+      "id": "zhangye",
+      "name_zh": "张掖",
+      "name_local": "Zhangye",
+      "lat": 38.9259,
+      "lon": 100.4498,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 1480
+    },
+    {
+      "id": "jiayuguan",
+      "name_zh": "嘉峪关",
+      "name_local": "Jiayuguan",
+      "lat": 39.7731,
+      "lon": 98.2892,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 1650
+    },
+    {
+      "id": "dunhuang",
+      "name_zh": "敦煌",
+      "name_local": "Dunhuang",
+      "lat": 40.1421,
+      "lon": 94.6620,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 1138
+    },
+    {
+      "id": "dangjin_pass",
+      "name_zh": "阿尔金山·当金山垭口",
+      "name_local": "",
+      "lat": 39.3220,
+      "lon": 94.2580,
+      "country": "CN",
+      "role": "pass",
+      "elevation_m": 3648
+    },
+    {
+      "id": "dachaidan",
+      "name_zh": "大柴旦",
+      "name_local": "Da Qaidam",
+      "lat": 37.8542,
+      "lon": 95.3563,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 3173
+    },
+    {
+      "id": "qarhan",
+      "name_zh": "察尔汗盐湖",
+      "name_local": "Qarhan Salt Lake",
+      "lat": 36.8540,
+      "lon": 95.2850,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 2675
+    },
+    {
+      "id": "chaka",
+      "name_zh": "茶卡盐湖",
+      "name_local": "Chaka Salt Lake",
+      "lat": 36.7420,
+      "lon": 99.0850,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 3059
+    },
+    {
+      "id": "qinghai_lake",
+      "name_zh": "青海湖",
+      "name_local": "Qinghai Lake",
+      "lat": 36.5820,
+      "lon": 100.4600,
+      "country": "CN",
+      "role": "visited",
+      "elevation_m": 3196
+    },
+    {
+      "id": "xining",
+      "name_zh": "西宁",
+      "name_local": "Xining",
+      "lat": 36.6171,
+      "lon": 101.7782,
+      "country": "CN",
+      "role": "visited",
+      "iata": "XNN",
+      "airport_lat": 36.5275,
+      "airport_lon": 102.0428,
+      "elevation_m": 2261,
+      "label": {
+        "dx": -8,
+        "dy": -46,
+        "anchor": "middle"
+      }
+    }
+  ],
+  "legs": [
+    {
+      "id": "leg_1_pek_lhw",
+      "date": "2026-08-08",
+      "day_label": "Day 1",
+      "from": "beijing",
+      "to": "lanzhou",
+      "mode": "flight",
+      "code": "CA 1221",
+      "time": "07:45–10:15",
+      "flight_bend": -1.35,
+      "label": {
+        "frac": 0.42,
+        "dx": -18,
+        "dy": -24,
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "leg_2_lanzhou_wuwei",
+      "date": "2026-08-08",
+      "day_label": "Day 1",
+      "from": "lanzhou",
+      "to": "wuwei",
+      "mode": "car",
+      "mode_label": "租车自驾",
+      "notes": "兰州取车入河西走廊"
+    },
+    {
+      "id": "leg_3_wuwei_zhangye",
+      "date": "2026-08-09",
+      "day_label": "Day 2",
+      "from": "wuwei",
+      "to": "zhangye",
+      "mode": "car"
+    },
+    {
+      "id": "leg_4_zhangye_jiayuguan",
+      "date": "2026-08-10",
+      "day_label": "Day 3",
+      "from": "zhangye",
+      "to": "jiayuguan",
+      "mode": "car"
+    },
+    {
+      "id": "leg_5_jiayuguan_dunhuang",
+      "date": "2026-08-11",
+      "day_label": "Day 4",
+      "from": "jiayuguan",
+      "to": "dunhuang",
+      "via": [[40.515, 95.782]],
+      "mode": "car",
+      "notes": "经瓜州至敦煌"
+    },
+    {
+      "id": "leg_6_dunhuang_qarhan",
+      "date": "2026-08-12",
+      "day_label": "Day 5",
+      "from": "dunhuang",
+      "to": "qarhan",
+      "via": [[39.322, 94.258], [37.8542, 95.3563]],
+      "mode": "car",
+      "notes": "翻越阿尔金山·经大柴旦"
+    },
+    {
+      "id": "leg_7_qarhan_chaka",
+      "date": "2026-08-13",
+      "day_label": "Day 6",
+      "from": "qarhan",
+      "to": "chaka",
+      "via": [[37.8542, 95.3563], [37.370, 97.370]],
+      "mode": "car",
+      "notes": "经大柴旦、德令哈"
+    },
+    {
+      "id": "leg_8_chaka_qinghailake",
+      "date": "2026-08-14",
+      "day_label": "Day 7",
+      "from": "chaka",
+      "to": "qinghai_lake",
+      "mode": "car",
+      "notes": "沿青海湖南岸观湖"
+    },
+    {
+      "id": "leg_9_qinghailake_xining",
+      "date": "2026-08-15",
+      "day_label": "Day 8",
+      "from": "qinghai_lake",
+      "to": "xining",
+      "via": [[36.705, 100.785]],
+      "mode": "car",
+      "notes": "西宁还车"
+    },
+    {
+      "id": "leg_10_xnn_pek",
+      "date": "2026-08-15",
+      "day_label": "Day 8",
+      "from": "xining",
+      "to": "beijing",
+      "mode": "flight",
+      "code": "MU 2283",
+      "time": "19:30–21:55",
+      "flight_bend": -1.35,
+      "label": {
+        "frac": 0.64,
+        "dx": 0,
+        "dy": 22,
+        "anchor": "middle"
+      }
+    }
+  ],
+  "context": {
+    "reference_cities": [
+      {"zh": "格尔木", "local": "Golmud", "lat": 36.4024, "lon": 94.9033},
+      {"zh": "德令哈", "local": "Delingha", "lat": 37.3695, "lon": 97.3608},
+      {"zh": "酒泉", "local": "Jiuquan", "lat": 39.7325, "lon": 98.4944},
+      {"zh": "金昌", "local": "Jinchang", "lat": 38.5201, "lon": 102.1880},
+      {"zh": "玉门", "local": "Yumen", "lat": 40.2868, "lon": 97.0454},
+      {"zh": "银川", "local": "Yinchuan", "lat": 38.4872, "lon": 106.2309},
+      {"zh": "中卫", "local": "Zhongwei", "lat": 37.5002, "lon": 105.1968}
+    ],
+    "water_labels": [
+      {"text": "青海湖", "lat": 36.88, "lon": 100.20, "size": 14, "rotate": 0},
+      {"text": "黄河", "lat": 36.95, "lon": 104.25, "size": 14, "rotate": -32}
+    ]
+  },
+  "inset": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Square icon with ~10% margin, high contrast on light & dark themes -->
+  <rect x="24" y="24" width="208" height="208" rx="40" fill="#F4F2EC" stroke="#282623" stroke-width="10"/>
+  <!-- Subtle sea cove & land wash -->
+  <path d="M 30 165 Q 88 142 135 178 T 226 155 L 226 192 Q 226 226 192 226 L 64 226 Q 30 226 30 192 Z" fill="#C8DEE4"/>
+  <!-- Flight dashed arc (terracotta crimson) -->
+  <path d="M 64 96 Q 130 42 192 86" fill="none" stroke="#BD4B45" stroke-width="7.5" stroke-dasharray="13 9" stroke-linecap="round"/>
+  <polygon points="145,62 125,52 130,63 124,73" fill="#BD4B45"/>
+  <!-- Real rail route curve (amethyst purple with dark casing) -->
+  <path d="M 64 96 C 68 136 105 156 130 152 C 156 148 168 182 192 174" fill="none" stroke="#3E2052" stroke-width="15" stroke-linecap="round"/>
+  <path d="M 64 96 C 68 136 105 156 130 152 C 156 148 168 182 192 174" fill="none" stroke="#9E66C0" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Station circles & airport diamond -->
+  <circle cx="64" cy="96" r="11" fill="#FFFFFF" stroke="#282623" stroke-width="5.5"/>
+  <circle cx="130" cy="152" r="9" fill="#FFFFFF" stroke="#282623" stroke-width="5"/>
+  <circle cx="192" cy="174" r="11" fill="#FFFFFF" stroke="#282623" stroke-width="5.5"/>
+  <polygon points="192,71 206,86 192,101 178,86" fill="#FFFFFF" stroke="#BD4B45" stroke-width="5"/>
+</svg>
