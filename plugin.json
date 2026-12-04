@@ -1,7 +1,7 @@
 {
   "name": "travel-footprint-map",
   "displayName": "Travel Footprint Map",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Generate publication-grade editorial travel footprint maps (high-DPI PNG, standalone HTML, and real OSM GeoJSON routes) from tables, natural language, or ticket screenshots.",
   "logo": "assets/logo.svg",
   "homepage": "https://github.com/hw717/travel-footprint-map",

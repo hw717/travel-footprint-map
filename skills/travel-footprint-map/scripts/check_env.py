@@ -65,7 +65,7 @@ def find_browser():
 
 def check_url(url, timeout=6):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "TravelFootprintMap/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "TravelFootprintMap/2.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return {"ok": resp.status < 400, "status": resp.status}
     except Exception as e:

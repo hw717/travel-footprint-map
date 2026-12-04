@@ -32,9 +32,10 @@ HEADER_ALIASES = {
 
 MODE_KEYWORDS = [
     ("flight", ["飞机", "航班", "航空", "飞", "flight", "air", "plane", "fly"]),
-    ("rail_hsr", ["高铁", "动车", "新干线", "城际快车", "hsr", "high-speed", "high speed", "shinkansen", "tgv", "ice", "ave", "frecciarossa", "eurostar", "thalys", "crh", "alvia", "rail_hsr"]),
-    ("rail_ic", ["城际", "直达", "特快", "ic", "intercity", "ec", "eurocity", "ir", "rail_ic"]),
-    ("rail_local", ["区域铁路", "市郊", "轻轨", "慢车", "小票车", "普铁", "普速", "s-bahn", "re", "rb", "local", "regional", "suburban", "rail_local"]),
+    ("rail_hsr", ["高铁", "动车", "复兴号", "和谐号", "高速铁路", "客专", "新干线", "城际快车", "城际高铁", "hsr", "high-speed", "high speed", "bullet train", "shinkansen", "tgv", "ice", "ave", "frecciarossa", "eurostar", "thalys", "crh", "alvia", "rail_hsr"]),
+    ("rail_conventional", ["普速列车", "普速", "普铁", "普通火车", "普通列车", "绿皮车", "绿皮", "普快", "直达特快", "特快", "快速列车", "硬卧", "软卧", "conventional rail", "conventional train", "conventional", "sleeper train", "overnight train", "rail_conventional"]),
+    ("rail_ic", ["城际", "直达", "ic", "intercity", "ec", "eurocity", "ir", "rail_ic"]),
+    ("rail_local", ["区域铁路", "市郊", "轻轨", "慢车", "小票车", "s-bahn", "re", "rb", "local", "regional", "suburban", "rail_local"]),
     ("rail", ["铁路", "火车", "列车", "轨交", "rail", "train", "railway", "amtrak", "jr", "ets", "ktm"]),
     ("bus", ["大巴", "巴士", "客车", "班车", "长途车", "公交", "bus", "coach", "flixbus", "alsa", "shuttle"]),
     ("car", ["自驾", "开车", "包车", "拼车", "租车", "乘车", "面包车", "汽车", "打车", "car", "drive", "driving", "roadtrip", "road trip", "van", "taxi"]),
@@ -42,6 +43,10 @@ MODE_KEYWORDS = [
     ("ferry", ["轮渡", "渡轮", "游轮", "邮轮", "船", "快艇", "摩托艇", "水路", "ferry", "boat", "ship", "cruise"]),
     ("walk", ["徒步", "步行", "登山", "健行", "walk", "hike", "hiking", "trek", "trekking"]),
 ]
+
+HSR_NOTE_KWS = ("高铁", "动车", "复兴号", "和谐号", "高速铁路", "客专", "新干线", "high-speed", "high speed", "hsr", "bullet train", "shinkansen", "tgv", "ice")
+CONV_NOTE_KWS = ("普速列车", "普速", "普铁", "普通火车", "普通列车", "绿皮车", "绿皮", "普快", "硬卧", "软卧", "动集", "conventional rail", "conventional train", "conventional", "sleeper train")
+STANDALONE_RAIL_TAGS = {"高铁", "动车", "高速铁路", "普速", "普速列车", "普铁", "普通火车", "普通列车", "绿皮车", "绿皮", "hsr", "conventional", "conventional rail"}
 
 ROUND_TRIP_MARKERS = ("往返", "来回", "当天往返", "当日往返", "round trip", "round-trip", "roundtrip", "return trip")
 TIME_RANGE_RE = re.compile(r"\b(\d{1,2}:\d{2})\s*[-–—~至到]\s*(\d{1,2}:\d{2}(?:\+\d)?)\b")
@@ -221,29 +226,70 @@ def normalize_header(cell):
     return None
 
 
-def classify_mode(mode_text, code_text=""):
+def classify_mode(mode_text, code_text="", notes_text=""):
+    """Classify canonical transport mode and rail_class ('hsr' | 'conventional' | 'auto' | None)."""
     combined_mode = (mode_text or "").strip().lower()
     combined_code = (code_text or "").strip().lower()
+    combined_notes = (notes_text or "").strip().lower()
 
-    # Check explicit code hints first for rail subtypes
-    if any(k in combined_mode for k in ("铁路", "火车", "rail", "train")) or not combined_mode:
+    is_rail_like = (
+        not combined_mode
+        or any(k in combined_mode for k in ("铁路", "火车", "列车", "高铁", "动车", "普速", "普铁", "绿皮", "新干线", "rail", "train", "hsr"))
+    )
+
+    # 1. Explicit non-rail modes in mode_text take precedence
+    if combined_mode and not is_rail_like:
+        for canonical, kws in MODE_KEYWORDS:
+            if canonical.startswith("rail"):
+                continue
+            for kw in kws:
+                if kw in combined_mode:
+                    return canonical, None
+
+    # 2. For rail-like or omitted mode, inspect remarks (最后一列备注) + mode + train code
+    if is_rail_like:
+        # Remove parenthetical help comments (e.g. "（建议注明...）") before scanning notes
+        notes_core = re.sub(r"[（(][^()（）]*(?:建议|说明|note|hint|optional)[^()（）]*[）)]", "", combined_notes)
+        has_conv_mode = any(kw in combined_mode for kw in CONV_NOTE_KWS)
+        has_hsr_mode = any(kw in combined_mode for kw in HSR_NOTE_KWS)
+        if has_conv_mode and not has_hsr_mode:
+            return "rail_conventional", "conventional"
+        if has_hsr_mode and not has_conv_mode:
+            return "rail_hsr", "hsr"
+
+        conv_pos = min((notes_core.find(kw) for kw in CONV_NOTE_KWS if kw in notes_core), default=-1)
+        hsr_pos = min((notes_core.find(kw) for kw in HSR_NOTE_KWS if kw in notes_core), default=-1)
+        if conv_pos >= 0 and (hsr_pos < 0 or conv_pos < hsr_pos or "动集" in notes_core):
+            return "rail_conventional", "conventional"
+        if hsr_pos >= 0:
+            return "rail_hsr", "hsr"
+
+        # Check train service code prefixes
         if re.search(r"\b(ice|tgv|ave|shinkansen|eurostar|thalys|alvia|frecciarossa|crh|g\d+|d\d+|c\d+)\b", combined_code):
-            return "rail_hsr"
-        if re.search(r"\b(ic|ec|ir|z\d+|t\d+|ets)\b", combined_code):
-            return "rail_ic"
-        if re.search(r"\b(re|rb|s\d*|sneltrein|regional|bob|pe|k\d+|7\d{3})\b", combined_code):
-            return "rail_local"
+            return "rail_hsr", "hsr"
+        if re.search(r"\b(z\d+|t\d+|k\d+|y\d+|l\d+|[1-7]\d{3})\b", combined_code):
+            return "rail_conventional", "conventional"
+        if re.search(r"\b(ic|ec|ir|ets)\b", combined_code):
+            return "rail_ic", None
+        if re.search(r"\b(re|rb|s\d*|sneltrein|regional|bob|pe)\b", combined_code):
+            return "rail_local", None
 
     for canonical, kws in MODE_KEYWORDS:
         for kw in kws:
             if kw in combined_mode:
-                return canonical
+                if canonical == "rail_hsr":
+                    return canonical, "hsr"
+                if canonical == "rail_conventional":
+                    return canonical, "conventional"
+                if canonical == "rail":
+                    return canonical, "auto"
+                return canonical, None
 
-    # Infer from code if mode column omitted
+    # 3. Infer flight from airline code if mode column omitted
     if re.match(r"^[a-z]{2}\s*\d{2,4}$", combined_code) or re.match(r"^[a-z0-9]{2}\s*\d{3,4}$", combined_code):
         if not re.match(r"^(re|rb|ic|ec|ir|pe)\s*\d", combined_code):
-            return "flight"
-    return "rail"
+            return "flight", None
+    return "rail", "auto"
 
 
 def parse_place_cell(text):
@@ -284,8 +330,8 @@ def parse_place_cell(text):
     }
 
 
-def parse_notes_cell(notes_text, explicit_time=""):
-    """Extract schedule time, round-trip flag, via stops, and clean remarks from notes."""
+def parse_notes_cell(notes_text, explicit_time="", mode="rail"):
+    """Extract schedule time, round-trip flag, via stops, driving preference/hint, and clean remarks."""
     text = (notes_text or "").strip()
     time_str = (explicit_time or "").strip()
 
@@ -298,6 +344,16 @@ def parse_notes_cell(notes_text, explicit_time=""):
     lower = text.lower()
     round_trip = any(marker in lower for marker in ROUND_TRIP_MARKERS)
 
+    route_preference = None
+    trajectory_hint = None
+    if mode in ("car", "bus"):
+        if any(k in lower for k in ("最短距离", "最短", "shortest")):
+            route_preference = "shortest"
+        elif any(k in lower for k in ("高速优先", "走高速", "最快", "主干道", "fastest", "highway", "expressway")):
+            route_preference = "fastest"
+        elif any(k in lower for k in ("国道", "省道", "景观", "沿海", "盘山", "独库", "318", "219", "109", "一号公路", "scenic", "coast", "highway 1")):
+            route_preference = "scenic"
+
     # Extract via list from phrases like "经巴塞尔、施皮茨", "途经 Wausau", "via Basel, Spiez", or bare city lists like "venlo, viersen"
     via = []
     remaining_parts = []
@@ -306,10 +362,20 @@ def parse_notes_cell(notes_text, explicit_time=""):
         cl = chunk.lower()
         if any(cl == m or cl.startswith(m) for m in ROUND_TRIP_MARKERS):
             continue
+        if cl in STANDALONE_RAIL_TAGS:
+            continue
         m_via = re.match(r"^(?:途经|经停|经由|经|via)\s*[:：]?\s*(.+)$", chunk, flags=re.I)
         if m_via:
             items = [x.strip() for x in re.split(r"[,，、/→>-]+", m_via.group(1)) if x.strip()]
             via.extend(items)
+        elif mode == "car" and re.search(r"(?:走|沿|翻|经|国道|高速|公路|海岸|route|highway|along)", chunk, flags=re.I):
+            trajectory_hint = (trajectory_hint + "；" + chunk) if trajectory_hint else chunk
+            m_inline_via = re.search(r"(?:途经|经停|经由|经|via)\s*[:：]?\s*([^，。;；]+)", chunk, flags=re.I)
+            if m_inline_via:
+                via_seg = re.split(r"(?:翻越|翻过|穿越|穿过|前往|开往|驶往|进入|到达|抵达|去|到|至|沿|走|towards?|to\b)", m_inline_via.group(1), maxsplit=1, flags=re.I)[0]
+                items = [x.strip() for x in re.split(r"[,，、/→>-]+", via_seg) if x.strip()]
+                via.extend(items)
+            remaining_parts.append(chunk)
         elif re.match(r"^[A-Za-z\u4e00-\u9fff\s'-]+(?:[,，、]\s*[A-Za-z\u4e00-\u9fff\s'-]+)+$", chunk) and len(chunk) <= 45:
             # Bare comma-separated list like "venlo, viersen"
             items = [x.strip() for x in re.split(r"[,，、]+", chunk) if x.strip()]
@@ -318,7 +384,7 @@ def parse_notes_cell(notes_text, explicit_time=""):
             remaining_parts.append(chunk)
 
     clean_notes = "；".join(remaining_parts)
-    return time_str, round_trip, via, clean_notes
+    return time_str, round_trip, via, clean_notes, route_preference, trajectory_hint
 
 
 def format_date_range(dates, lang):
@@ -501,13 +567,14 @@ def rows_to_tripspecs(rows, trip_filter=None, default_title="旅行足迹"):
             flush_stays()
             orig_info = parse_place_cell(orig_val)
             dest_info = parse_place_cell(dest_val)
-            mode = classify_mode(mode_val, code_val)
+            mode, rail_class = classify_mode(mode_val, code_val, notes_val)
             orig_id = ensure_stop(orig_info, is_airport=(mode == "flight"))
             dest_id = ensure_stop(dest_info, is_airport=(mode == "flight"))
-            time_str, round_trip, via_list, clean_notes = parse_notes_cell(notes_val, time_col)
+            time_str, round_trip, via_list, clean_notes, route_pref, traj_hint = parse_notes_cell(notes_val, time_col, mode=mode)
 
             leg_id = f"leg_{len(legs) + 1}_{orig_id}_{dest_id}"
-            legs.append({
+            inferred = (not code_val) and (mode in ("flight", "rail", "rail_hsr", "rail_conventional", "rail_ic", "rail_local", "bus"))
+            leg_obj = {
                 "id": leg_id,
                 "date": date_val,
                 "day_label": day_val,
@@ -519,13 +586,21 @@ def rows_to_tripspecs(rows, trip_filter=None, default_title="旅行足迹"):
                 "time": time_str,
                 "round_trip": round_trip,
                 "notes": clean_notes,
-            })
+                "inferred_route": inferred,
+            }
+            if rail_class:
+                leg_obj["rail_class"] = rail_class
+            if route_pref:
+                leg_obj["route_preference"] = route_pref
+            if traj_hint:
+                leg_obj["trajectory_hint"] = traj_hint
+            legs.append(leg_obj)
             last_city = orig_info["display"] if round_trip else dest_info["display"]
 
         flush_stays()
 
         spec = {
-            "version": "1.0",
+            "version": "2.0",
             "title": tname,
             "subtitle": format_date_range(all_dates, lang),
             "language": lang,
@@ -547,6 +622,12 @@ def rows_to_tripspecs(rows, trip_filter=None, default_title="旅行足迹"):
                 "show_attribution": True,
                 "footer_columns": "auto",
                 "relief_opacity": 0.25,
+            },
+            "routing": {
+                "auto_infer_corridor": True,
+                "flight_precision": "airway",
+                "car_preference": "fastest",
+                "china_rail_strict_separation": True,
             },
             "stops": list(stops_by_id.values()),
             "legs": legs,
@@ -590,18 +671,26 @@ def write_template_xlsx(out_path):
         ["阿尔卑斯铁道环线", "2026-06-17", "Day 6", "米兰", "尼斯", "大巴", "FlixBus 412", "08:30-13:45；经热那亚沿海公路"],
         ["阿尔卑斯铁道环线", "2026-06-18", "Day 7", "尼斯(NCE)", "巴黎(ORY)", "飞机", "AF 7305", "18:20-19:50"],
     ]
+    cn_rows = [
+        ["行程名称", "时间", "天数", "出发地", "到达地", "交通方式", "车次/航班号（选填）", "途经点 / 备注（建议中国铁路注明高铁或普速列车）"],
+        ["华夏铁道与自驾漫游", "2026-10-01", "Day 1", "北京", "南京", "铁路", "", "高铁"],
+        ["华夏铁道与自驾漫游", "2026-10-02", "Day 2", "南京", "郑州", "铁路", "", "普速列车；体验老陇海与京沪普速"],
+        ["华夏铁道与自驾漫游", "2026-10-03", "Day 3", "郑州", "西安", "铁路", "", "普速列车"],
+        ["华夏铁道与自驾漫游", "2026-10-04", "Day 4", "西安", "成都", "自驾", "", "走京昆高速经汉中、广元翻越秦岭"],
+        ["华夏铁道与自驾漫游", "2026-10-06", "Day 6", "成都", "广州", "飞机", "", ""],
+    ]
     en_rows = [
-        ["Trip Name", "Date", "Day", "Origin", "Destination", "Mode", "Code", "Via / Notes"],
+        ["Trip Name", "Date", "Day", "Origin", "Destination", "Mode", "Code (Optional)", "Via / Notes (HSR or Conventional Rail for China)"],
         ["Alps Rail Loop", "2026-06-12", "Day 1", "Paris", "Zurich", "HSR", "TGV 9211", "07:22-11:26; via Basel"],
         ["Alps Rail Loop", "2026-06-13", "Day 2", "Zurich", "Lucerne", "Rail", "IR 75", "09:04-09:45"],
         ["Alps Rail Loop", "2026-06-14", "Day 3", "Lucerne", "Interlaken", "Rail", "PE", "10:06-11:55; GoldenPass Express"],
         ["Alps Rail Loop", "2026-06-14", "Day 3", "Interlaken", "Grindelwald", "Rail", "BOB", "round trip"],
         ["Alps Rail Loop", "2026-06-15", "Day 4", "Interlaken", "Milan", "Rail", "EC 51", "09:00-12:40; via Spiez, Brig"],
         ["Alps Rail Loop", "2026-06-16", "Day 5", "", "", "", "", "Stay in Milan"],
-        ["Alps Rail Loop", "2026-06-17", "Day 6", "Milan", "Nice", "Bus", "FlixBus 412", "08:30-13:45; via Genoa coast"],
+        ["Alps Rail Loop", "2026-06-17", "Day 6", "Milan", "Nice", "Bus", "", "via Genoa coast"],
         ["Alps Rail Loop", "2026-06-18", "Day 7", "Nice (NCE)", "Paris (ORY)", "Flight", "AF 7305", "18:20-19:50"],
     ]
-    sheets = [("行程模板", zh_rows), ("Template_EN", en_rows)]
+    sheets = [("行程模板", zh_rows), ("中国高铁普速与自驾示例", cn_rows), ("Template_EN", en_rows)]
 
     def col_letter(idx):
         s = ""

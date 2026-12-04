@@ -1,12 +1,32 @@
-# Multi-Modal Input Conversion Examples
+# Multi-Modal Input Conversion Examples (v2.0)
 
-The skill accepts four input styles without back-and-forth questioning. All normalize into `TripSpec` JSON.
+All four input formats work **even when flight, train, or bus service numbers are omitted**, with zero back-and-forth questioning.
 
 ---
 
 ## 1. Default Table Format (Recommended)
 
-Supported files: `.xlsx`, `.csv`, `.tsv`, `.md` (Markdown table), or pasted tab/comma rows.
+Supported files: `.xlsx`, `.csv`, `.tsv`, `.md` (Markdown table), or pasted rows.
+The `车次/航班号` column is **optional** in v2.0. For China rail trips, **note `高铁` or `普速列车` in the last column (`途经点 / 备注`)** when train codes are omitted.
+
+### Example A: China Mixed HSR + Conventional Rail + Self-Driving + Flight (Zero Service Codes!)
+
+```text
+行程名称 | 时间 | 天数 | 出发地 | 到达地 | 交通方式 | 车次/航班号 | 途经点 / 备注
+华夏铁道与自驾漫游 | 2026-10-01 | Day 1 | 北京 | 南京 | 铁路 | | 高铁
+华夏铁道与自驾漫游 | 2026-10-02 | Day 2 | 南京 | 郑州 | 铁路 | | 普速列车
+华夏铁道与自驾漫游 | 2026-10-03 | Day 3 | 郑州 | 西安 | 铁路 | | 普速列车
+华夏铁道与自驾漫游 | 2026-10-04 | Day 4 | 西安 | 成都 | 自驾 | | 走京昆高速经汉中、广元翻越秦岭
+华夏铁道与自驾漫游 | 2026-10-06 | Day 6 | 成都 | 广州 | 飞机 | |
+```
+
+What v2.0 does automatically:
+- `北京 -> 南京`: Detects `高铁` in last column -> `mode: "rail_hsr"`, snaps to 北京南 → 南京南 along 京沪高铁 (`overpass_osm_hsr`), notes `参考高铁干线` without inventing a fake `G` number.
+- `南京 -> 郑州 -> 西安`: Detects `普速列车` in last column -> `mode: "rail_conventional"`, snaps to 南京站 → 郑州站 → 西安站 along 京沪普速 + 陇海普速老线 (`overpass_osm_conventional`), strictly avoiding HSR tracks!
+- `西安 -> 成都`: Parses natural-language driving hint (`汉中`, `广元`) -> OSRM real highway track across the Qinling Mountains (`osrm_driving_custom`).
+- `成都 -> 广州`: Auto-resolves primary airports (`TFU -> CAN`) + realistic southwest domestic airway corridor (`airway_corridor`) with smooth spherical spline!
+
+### Example B: European Rail + Bus + Flight (With & Without Service Codes)
 
 ```text
 行程名称 | 时间 | 天数 | 出发地 | 到达地 | 交通方式 | 车次/航班号 | 途经点 / 备注
@@ -14,62 +34,42 @@ Supported files: `.xlsx`, `.csv`, `.tsv`, `.md` (Markdown table), or pasted tab/
 阿尔卑斯铁道环线 | 2026-06-13 | Day 2 | 苏黎世 | 卢塞恩 | 铁路 | IR 75 | 09:04-09:45
 阿尔卑斯铁道环线 | 2026-06-14 | Day 3 | 卢塞恩 | 因特拉肯 | 铁路 | PE | 10:06-11:55；金色山口快线
 阿尔卑斯铁道环线 | 2026-06-14 | Day 3 | 因特拉肯 | 格林德瓦 | 铁路 | BOB | 往返；少女峰区域
-阿尔卑斯铁道环线 | 2026-06-15 | Day 4 | 因特拉肯 | 米兰 | 铁路 | EC 51 | 09:00-12:40；经施皮茨、布里格
 阿尔卑斯铁道环线 | 2026-06-16 | Day 5 | | | | | 米兰停留
-阿尔卑斯铁道环线 | 2026-06-17 | Day 6 | 米兰 | 尼斯 | 大巴 | FlixBus 412 | 08:30-13:45；经热那亚沿海公路
+阿尔卑斯铁道环线 | 2026-06-17 | Day 6 | 米兰 | 尼斯 | 大巴 | | 经热那亚沿海公路
 阿尔卑斯铁道环线 | 2026-06-18 | Day 7 | 尼斯(NCE) | 巴黎(ORY) | 飞机 | AF 7305 | 18:20-19:50
 ```
 
-**Notes column automatic parsing** (`parse_itinerary.py`):
-- Schedule ranges like `07:22-11:26` or `20:06–06:53+1` are extracted into `leg.time`.
-- Keywords `往返` / `来回` / `round trip` set `leg.round_trip = true`.
-- Phrases `经巴塞尔、施皮茨` / `途经 Wausau` / `via Basel, Brig` or bare lists `venlo, viersen` populate `leg.via`.
-- Empty origin/destination rows with a `天数` or `备注` automatically become `stays` entries (e.g., `米兰停留`).
-- Airport codes inside parentheses like `尼斯(NCE)` or `Nice (NCE)` populate `stop.iata = "NCE"`.
+**Notes column automatic parsing (`parse_itinerary.py`)**:
+- Rail class hints (`高铁`, `动车`, `复兴号` vs `普速`, `普速列车`, `普铁`, `绿皮车`, `硬卧`) automatically classify `rail_hsr` vs `rail_conventional`.
+- Driving hints (`走318国道经康定、理塘`, `最快`/`高速优先`, `最短距离`) extract `via`, `route_preference`, and `trajectory_hint`.
+- Schedule ranges (`07:22-11:26`), round-trip markers (`往返` / `round trip`), via lists (`经巴塞尔、施皮茨` / `via Basel`), and airport IATA codes (`尼斯(NCE)`) are all parsed automatically.
 
 ---
 
-## 2. Semi-Structured Text / Notes
+## 2. Natural-Language Self-Driving & Mixed-Mode Examples
 
-User pastes:
-```text
-2026年8月 青甘大环线自驾
-D1 08.08 北京首都飞兰州 CA1221 07:45-10:15，兰州租车开到武威
-D2 08.09 武威 -> 张掖
-D3 08.10 张掖 -> 嘉峪关
-D4 08.11 嘉峪关 -> 敦煌（经瓜州）
-D5 08.12 敦煌翻阿尔金山当金山垭口（3648m）经大柴旦到察尔汗盐湖
-D6 08.13 察尔汗盐湖 -> 茶卡盐湖（经大柴旦、德令哈）
-D7 08.14 茶卡盐湖 -> 青海湖
-D8 08.15 青海湖 -> 西宁还车，西宁飞回北京 MU2283 19:30-21:55
-```
+### Example C: Natural-Language Scenic Driving Description
+> 「今年暑假打算从成都自驾去拉萨，走 318 国道，大致经过雅安、康定、理塘、巴塘、左贡、波密、林芝，最后从拉萨飞回北京。」
 
-Agent converts directly to `TripSpec` JSON:
-- `stops`: populates bilingual names, coordinates, `elevation_m`, and `role: "pass"` for `阿尔金山·当金山垭口`; marks `北京首都` as `off_map: true` (or lets `auto_clip_outliers` handle it!).
-- `legs`: `flight` (`CA 1221`, `MU 2283`) + real OSRM `car` legs along the Hexi Corridor, Altun Mountains, Qaidam Basin, and Qinghai Lake!
+Agent builds `TripSpec`:
+- `car` legs along exact ordered G318 waypoints (`雅安`, `康定`, `理塘`, `巴塘`, `左贡`, `波密`, `林芝`), `route_preference: "scenic"`, `trajectory_hint: "沿318国道川藏南线"`.
+- `flight` leg `拉萨(LXA) -> 北京(PEK)` (`inferred_route: true`, `code: ""`, exact airport coordinates + realistic corridor).
 
----
+### Example D: Minimal Driving Input (No Waypoints Described)
+> 「国庆从上海自驾去黄山，玩两天再开去景德镇，最后开回上海。」
 
-## 3. Pure Natural Language
+Agent leaves `via: []` and `route_preference: "fastest"`; `fetch_routes.py` automatically plans the fastest main-artery expressway loop via OSRM (`osrm_driving_trunk`).
 
-User writes:
-> "帮我画一下去年五一的关西九州自由行：5月1日上海浦东飞大阪关西，住了两天去京都和奈良当日往返，5月4日坐新干线从新大阪去广岛，5月5日继续新干线到博多，5月7日从福冈飞回上海。"
+### Example E: Pure Natural Language (No Service Numbers Anywhere)
+> 「五一从北京坐高铁去武汉玩两天，再坐绿皮普速卧铺去广州，最后飞回北京。」
 
-Agent infers immediately without asking:
-- Title: `关西九州之旅`, Subtitle: `2025年5月 · 5月1日—7日`, Language: `zh`.
-- Legs: `PVG -> KIX` (`flight`, PVG auto-clipped as `off_map`), `大阪 <-> 京都` (`rail_local`, `round_trip: true`), `大阪 <-> 奈良` (`rail_local`, `round_trip: true`), `大阪 -> 广岛` (`rail_hsr`), `广岛 -> 福冈` (`rail_hsr`), `FUK -> PVG` (`flight`).
-- Auto-triggers a Kansai inset map for the dense Osaka–Kyoto–Nara cluster!
+Agent builds:
+- `北京 -> 武汉`: `mode: "rail_hsr"`, `rail_class: "hsr"`, `inferred_route: true`, `code: ""` (routes on 京广高铁: 北京西/北京南 -> 石家庄 -> 郑州东 -> 武汉站).
+- `武汉 -> 广州`: `mode: "rail_conventional"`, `rail_class: "conventional"`, `inferred_route: true`, `code: ""` (routes strictly on 京广普速老线: 武昌 -> 长沙 -> 株洲 -> 衡阳 -> 韶关东 -> 广州站).
+- `广州 -> 北京`: `mode: "flight"`, `inferred_route: true`, `code: ""` (auto-resolves `CAN -> PEK` along 京广空中大通道 A461/W40).
 
 ---
 
-## 4. Images & Screenshots
+## 3. Images & Screenshots
 
-User uploads screenshots of:
-- **Airline / 12306 / DB / Trainline / Trip.com booking lists**
-- **航旅纵横 / Flighty trip cards**
-- **Excel / Notion / Apple Notes itinerary screenshots**
-
-Agent extracts every visible leg in chronological order:
-- Transcribe exact flight/train numbers (e.g., `KL 1780`, `ICE 545`, `G1234`), departure & arrival times (`HH:MM–HH:MM`), airport IATA codes, and dates.
-- Ignore unrelated UI chrome (prices, seat numbers, booking PNR codes, passenger names — **never include personal PNR/passport/booking numbers on the rendered map!**).
-- Write `trip_spec.json` and run `build_map.py` immediately.
+Upload 12306, 航旅纵横, DB Navigator, Trainline, Trip.com, Flighty, or table screenshots. The agent transcribes visible legs, times, and codes (ignoring PNR, seat, ID, and price fields) and renders immediately.

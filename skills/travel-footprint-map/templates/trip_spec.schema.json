@@ -8,7 +8,7 @@
   "properties": {
     "version": {
       "type": "string",
-      "default": "1.0"
+      "default": "2.0"
     },
     "title": {
       "type": "string",
@@ -80,6 +80,34 @@
         "border_legend_label": { "type": ["string", "null"], "default": null }
       }
     },
+    "routing": {
+      "type": "object",
+      "description": "v2.0 routing behavior controls (zero API keys required).",
+      "properties": {
+        "auto_infer_corridor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically pick the most common direct commercial airport/rail trunk/coach highway when flight/train/bus numbers are omitted."
+        },
+        "flight_precision": {
+          "type": "string",
+          "enum": ["airway", "great_circle"],
+          "default": "airway",
+          "description": "'airway' uses exact commercial airport coordinates + real airway corridor waypoints and smooth spherical splines (no fake synthetic bow on single flights)."
+        },
+        "car_preference": {
+          "type": "string",
+          "enum": ["fastest", "shortest", "scenic"],
+          "default": "fastest",
+          "description": "Default self-driving routing preference when no explicit intermediate waypoints or natural-language trajectory hints are given."
+        },
+        "china_rail_strict_separation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Strictly separate Chinese high-speed rail (高铁/动车) and conventional rail (普速列车) stations and tracks so they never mix."
+        }
+      }
+    },
     "stops": {
       "type": "array",
       "description": "Optional explicit metadata & coordinates for visited places, transit hubs, airports, landmarks, or passes. Missing stops referenced in legs are auto-created and geocoded.",
@@ -142,7 +170,40 @@
           },
           "mode": {
             "type": "string",
-            "enum": ["flight", "rail", "rail_hsr", "rail_ic", "rail_local", "bus", "car", "bike", "ferry", "walk"]
+            "enum": ["flight", "rail", "rail_hsr", "rail_conventional", "rail_ic", "rail_local", "bus", "car", "bike", "ferry", "walk"]
+          },
+          "rail_class": {
+            "type": ["string", "null"],
+            "enum": ["auto", "hsr", "conventional", null],
+            "description": "Explicit or inferred rail track class (especially for China rail: 'hsr' = 高铁/动车专用线, 'conventional' = 普速列车干线)."
+          },
+          "route_preference": {
+            "type": ["string", "null"],
+            "enum": ["fastest", "shortest", "scenic", "highway", null],
+            "description": "Optional per-leg driving/bus routing preference."
+          },
+          "trajectory_hint": {
+            "type": ["string", "null"],
+            "description": "Optional natural-language road/trajectory description (e.g., '走318国道经康定、理塘、林芝', 'along Pacific Coast Highway')."
+          },
+          "airway_waypoints": {
+            "type": ["array", "null"],
+            "description": "Optional commercial airway corridor waypoints (place names or [lat, lon] pairs) for precise flight routing.",
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              ]
+            }
+          },
+          "inferred_route": {
+            "type": "boolean",
+            "default": false,
+            "description": "True when the route corridor/airport/rail class was automatically inferred without an explicit service number."
+          },
+          "corridor_label": {
+            "type": ["string", "null"],
+            "description": "Optional subtle corridor note shown in timetable when service code is omitted (e.g., '参考高铁干线', '常用航路', '主干道规划')."
           },
           "mode_label": { "type": ["string", "null"], "description": "Optional custom legend text for this mode (e.g. '城际快车 (ICE)', '大巴 (ALSA)')." },
           "code": { "type": "string", "description": "Flight/train/bus service number (e.g. 'ICE 545', 'KL 1780', 'ALSA 7780')." },

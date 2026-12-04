@@ -369,6 +369,9 @@ def build_legend_items(spec, theme, lang):
         if st.get("role") == "pass":
             has_pass = True
 
+    mode_order = ["flight", "rail_hsr", "rail_conventional", "rail_ic", "rail_local", "rail", "bus", "car", "bike", "ferry", "walk"]
+    seen_modes.sort(key=lambda x: mode_order.index(x) if x in mode_order else 99)
+
     items = []
     for m in seen_modes:
         mc = modes_cfg.get(m, modes_cfg["rail"])
@@ -448,6 +451,18 @@ def build_itinerary_items_html(spec, routes_geojson, theme, lang, layout):
         day_val = int(m_day.group(1)) if m_day else 9999
         return (date_val, day_val, seq)
 
+    short_mode_zh = {
+        "flight": "航班", "rail_hsr": "高铁", "rail_conventional": "普速", "rail_ic": "城际",
+        "rail_local": "区铁", "rail": "铁路", "bus": "大巴", "car": "自驾",
+        "bike": "骑行", "ferry": "轮渡", "walk": "徒步",
+    }
+    short_mode_en = {
+        "flight": "Flight", "rail_hsr": "HSR", "rail_conventional": "Conv. Rail", "rail_ic": "IC",
+        "rail_local": "Regional", "rail": "Rail", "bus": "Bus", "car": "Drive",
+        "bike": "Bike", "ferry": "Ferry", "walk": "Walk",
+    }
+    used_modes_count = len({lg.get("mode", "rail") for lg in spec.get("legs", [])})
+
     raw_items = []
     for idx, leg in enumerate(spec.get("legs", [])):
         hdr = format_day_header(leg.get("day_label", ""), leg.get("date", ""), lang)
@@ -458,11 +473,16 @@ def build_itinerary_items_html(spec, routes_geojson, theme, lang, layout):
         if leg.get("round_trip"):
             route_str += "（往返）" if lang == "zh" else " (RT)"
         code = (leg.get("code") or "").strip()
+        if not code and (used_modes_count > 1 or leg.get("inferred_route")):
+            code = (short_mode_zh if lang == "zh" else short_mode_en).get(mode, "")
         time_str = (leg.get("time") or "").strip() if show_times else ""
         dist = dist_by_leg.get(leg["id"])
         right_meta = time_str or (f"{dist:.0f} km" if (show_dist and dist) else "")
         col = leg.get("color") or modes_cfg.get(mode, modes_cfg["rail"]).get("label_color", "#545049")
         note = (leg.get("notes") or "").strip()
+        corridor_lbl = (leg.get("corridor_label") or "").strip()
+        if not note and corridor_lbl:
+            note = corridor_lbl
         raw_items.append((sort_key(leg.get("date", ""), leg.get("day_label", ""), idx), hdr, (route_str, code, right_meta, col, note)))
 
     for s_idx, st in enumerate(spec.get("stays", [])):
