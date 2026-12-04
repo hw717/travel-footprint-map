@@ -359,15 +359,86 @@ class HubRegistry:
         return [], ""
 
 
+def point_to_segment_km(lon, lat, lon1, lat1, lon2, lat2):
+    """Approximate perpendicular distance (km) from (lon, lat) to segment (lon1,lat1)-(lon2,lat2)."""
+    mid_lat = math.radians((lat1 + lat2) / 2.0)
+    kx = 111.320 * math.cos(mid_lat)
+    ky = 110.574
+    ax, ay = lon1 * kx, lat1 * ky
+    bx, by = lon2 * kx, lat2 * ky
+    px, py = lon * kx, lat * ky
+    dx, dy = bx - ax, by - ay
+    seg_sq = dx * dx + dy * dy
+    if seg_sq < 1e-6:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg_sq))
+    cx, cy = ax + t * dx, ay + t * dy
+    return math.hypot(px - cx, py - cy)
+
+
+def is_sane_rail_segment(coords, pt_a, pt_b):
+    """Reject abnormal detours, V-shaped hairpins, or massive sideways loops between adjacent hubs."""
+    if not coords or len(coords) < 2:
+        return False
+    lat1, lon1 = pt_a
+    lat2, lon2 = pt_b
+    direct_km = max(12.0, haversine_km(lon1, lat1, lon2, lat2))
+    seg_km = polyline_length_km(coords)
+    max_len = max(direct_km * 1.55, direct_km + 40.0)
+    if seg_km > max_len:
+        return False
+    max_perp = max(42.0, direct_km * 0.34)
+    stride = max(1, len(coords) // 80)
+    for c in coords[::stride]:
+        if point_to_segment_km(c[0], c[1], lon1, lat1, lon2, lat2) > max_perp:
+            return False
+    return True
+
+
 def route_signal_rail(waypoints):
     coord_str = ";".join(f"{lon:.6f},{lat:.6f}" for lat, lon in waypoints)
     url = f"https://signal.eu.org/osm/eu/route/v1/train/{coord_str}?overview=full&geometries=geojson"
-    data = http_get_json(url, timeout=25)
+    data = http_get_json(url, timeout=18)
     if data.get("code") == "Ok" and data.get("routes"):
         coords = data["routes"][0]["geometry"]["coordinates"]
         dist_km = data["routes"][0]["distance"] / 1000.0
         return coords, dist_km
     raise RuntimeError(f"Signal router returned code={data.get('code')}")
+
+
+def route_brouter_rail_segment(pt_a, pt_b):
+    """Sub-second global OSM railway segment router via brouter.de (zero API key)."""
+    lat1, lon1 = pt_a
+    lat2, lon2 = pt_b
+    url = f"https://brouter.de/brouter?lonlats={lon1:.5f},{lat1:.5f}|{lon2:.5f},{lat2:.5f}&profile=rail&alternativeidx=0&format=geojson"
+    data = http_get_json(url, timeout=16)
+    feats = data.get("features") or []
+    if feats and feats[0].get("geometry", {}).get("coordinates"):
+        raw = feats[0]["geometry"]["coordinates"]
+        coords = [[float(c[0]), float(c[1])] for c in raw]
+        dist_km = polyline_length_km(coords)
+        return coords, dist_km
+    raise RuntimeError("BRouter rail returned empty feature")
+
+
+def route_fast_osm_rail_segment(pt_a, pt_b):
+    """Query both BRouter and Signal OSM rail for a single hub-to-hub segment; return shortest sane track."""
+    candidates = []
+    for name, fn in (
+        ("brouter_osm", lambda: route_brouter_rail_segment(pt_a, pt_b)),
+        ("signal_osm", lambda: route_signal_rail([pt_a, pt_b])),
+    ):
+        try:
+            coords, dist_km = fn()
+            if is_sane_rail_segment(coords, pt_a, pt_b):
+                candidates.append((dist_km, coords, name))
+        except Exception:
+            pass
+    if candidates:
+        candidates.sort(key=lambda x: x[0])
+        dist_km, coords, name = candidates[0]
+        return coords, dist_km, name
+    return None, 0.0, None
 
 
 def route_osrm(waypoints, profile="driving", preference="fastest"):
@@ -464,9 +535,13 @@ OVERPASS_ENDPOINTS = (
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
 )
+_OVERPASS_CIRCUIT_OPEN = False
 
 
 def fetch_overpass_rail_graph(south, west, north, east, include_all_rail=False, exclude_hsr=False, hsr_only=False):
+    global _OVERPASS_CIRCUIT_OPEN
+    if _OVERPASS_CIRCUIT_OPEN:
+        raise RuntimeError("Overpass temporarily bypassed after repeated server errors")
     if hsr_only:
         way_filter = (
             f'way["railway"="rail"]["highspeed"="yes"]["service"!~"."]'
@@ -487,18 +562,17 @@ def fetch_overpass_rail_graph(south, west, north, east, include_all_rail=False, 
             )
 
     # Output full ways (tags + node refs), lightweight skel coords for nodes (~3x smaller & faster)
-    query = f"[out:json][timeout:35];({way_filter});out body;>;out skel qt;"
+    query = f"[out:json][timeout:18];({way_filter});out body;>;out skel qt;"
     last_err = None
-    for attempt in range(2):
-        for ep in OVERPASS_ENDPOINTS:
-            try:
-                data = http_post_json(ep, {"data": query}, timeout=40)
-                if isinstance(data, dict) and "elements" in data:
-                    return data
-            except Exception as e:
-                last_err = e
-                time.sleep(1.5 + attempt * 2.5)
-        time.sleep(2.5)
+    for ep in OVERPASS_ENDPOINTS:
+        try:
+            data = http_post_json(ep, {"data": query}, timeout=20)
+            if isinstance(data, dict) and "elements" in data:
+                return data
+        except Exception as e:
+            last_err = e
+            time.sleep(0.8)
+    _OVERPASS_CIRCUIT_OPEN = True
     raise RuntimeError(f"Overpass endpoints failed: {last_err}")
 
 
@@ -696,12 +770,15 @@ def _route_overpass_chunk(seg_waypoints, rail_class=None, strict_separation=True
                 last_err = RuntimeError(f"Overpass rail graph disconnected between chunk waypoint {i} and {i+1}")
                 break
             seg = [list(node_coords[k]) for k in best_path]
-            seg_km = polyline_length_km(seg)
-            direct_km = max(15.0, haversine_km(lon1, lat1, lon2, lat2))
-            if seg_km > direct_km * 1.95 and not include_all:
-                ok = False
-                last_err = RuntimeError(f"Detour too large ({seg_km:.0f} km vs {direct_km:.0f} km direct)")
-                break
+            if not is_sane_rail_segment(seg, (lat1, lon1), (lat2, lon2)):
+                # Repair ONLY this abnormal/detour segment cleanly via fast OSM rail (BRouter / Signal)
+                fast_seg, _, _ = route_fast_osm_rail_segment((lat1, lon1), (lat2, lon2))
+                if fast_seg:
+                    seg = fast_seg
+                else:
+                    ok = False
+                    last_err = RuntimeError(f"Detour/hairpin rejected on chunk segment {i}->{i+1}")
+                    break
             if full_coords:
                 full_coords.extend(seg[1:])
             else:
@@ -712,6 +789,34 @@ def _route_overpass_chunk(seg_waypoints, rail_class=None, strict_separation=True
     if use_hsr_only:
         return _route_overpass_chunk(seg_waypoints, rail_class=rail_class, strict_separation=strict_separation, allow_hsr_only=False)
     raise last_err or RuntimeError("Overpass rail routing failed for chunk.")
+
+
+def route_fast_osm_rail_chain(waypoints):
+    """Per-segment global OSM rail routing via BRouter + Signal with strict geometric sanity checks."""
+    full_coords = []
+    sources_used = set()
+    for i in range(len(waypoints) - 1):
+        pt_a, pt_b = waypoints[i], waypoints[i + 1]
+        seg, _, src = route_fast_osm_rail_segment(pt_a, pt_b)
+        if not seg:
+            try:
+                seg, _ = route_osrm([pt_a, pt_b], profile="driving", preference="fastest")
+                if not is_sane_rail_segment(seg, pt_a, pt_b):
+                    seg, _ = make_multi_geodesic([pt_a, pt_b], bend_ratio=0.02)
+                    src = "geodesic_seg"
+                else:
+                    src = "osrm_seg"
+            except Exception:
+                seg, _ = make_multi_geodesic([pt_a, pt_b], bend_ratio=0.02)
+                src = "geodesic_seg"
+        sources_used.add(src)
+        if full_coords:
+            full_coords.extend(seg[1:])
+        else:
+            full_coords.extend(seg)
+    if not full_coords or not any(s in ("brouter_osm", "signal_osm") for s in sources_used):
+        raise RuntimeError("Fast OSM rail routers could not route any segment cleanly")
+    return full_coords, polyline_length_km(full_coords)
 
 
 def route_overpass_rail(waypoints, rail_class=None, strict_separation=True):
@@ -1267,7 +1372,14 @@ def resolve_and_fetch(spec, cache_path=None):
                     source = f"overpass_osm_{rail_class}" if rail_class else "overpass_osm"
                     fetched = True
                 except Exception as e:
-                    print(f"  Overpass OSM rail failed ({e}); falling back to OSRM driving...", file=sys.stderr)
+                    print(f"  Overpass OSM rail unavailable ({e}); trying fast global OSM rail (BRouter/Signal)...", file=sys.stderr)
+            if not fetched:
+                try:
+                    coords, dist_km = route_fast_osm_rail_chain(rail_wps)
+                    source = f"osm_rail_{rail_class}" if rail_class else "osm_rail"
+                    fetched = True
+                except Exception as e:
+                    print(f"  Fast global OSM rail failed ({e}); falling back to OSRM driving...", file=sys.stderr)
             if not fetched:
                 try:
                     coords, dist_km = route_osrm(rail_wps, profile="driving", preference="fastest")
@@ -1277,7 +1389,7 @@ def resolve_and_fetch(spec, cache_path=None):
                     print(f"  OSRM fallback failed ({e}); using smooth spline...", file=sys.stderr)
                     coords, dist_km = make_multi_geodesic(rail_wps, bend_ratio=0.04)
                     source = "geodesic_fallback"
-            time.sleep(1.2)
+            time.sleep(0.3)
 
         # --- BUS / CAR ---
         elif mode in ("bus", "car"):
