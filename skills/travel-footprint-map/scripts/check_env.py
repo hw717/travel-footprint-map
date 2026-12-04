@@ -65,7 +65,7 @@ def find_browser():
 
 def check_url(url, timeout=6):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "TravelFootprintMap/2.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "LvTu-TravelFootprintMap/3.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return {"ok": resp.status < 400, "status": resp.status}
     except Exception as e:
@@ -87,6 +87,7 @@ def main():
             "openfreemap": check_url("https://tiles.openfreemap.org/planet"),
             "osrm": check_url("https://router.project-osrm.org/route/v1/driving/2.3522,48.8566;2.3622,48.8666?overview=false"),
             "signal_eu_rail": check_url("https://signal.eu.org/osm/eu/route/v1/train/8.5402,47.3779;8.3102,47.0502?overview=false"),
+            "sbb_live_rail": check_url("https://transport.opendata.ch/v1/locations?query=Zurich"),
         }
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if not result["python_ok"]:

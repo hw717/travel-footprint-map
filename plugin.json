@@ -1,14 +1,15 @@
 {
   "name": "travel-footprint-map",
-  "displayName": "Travel Footprint Map",
-  "version": "2.0.0",
-  "description": "Generate publication-grade editorial travel footprint maps (high-DPI PNG, standalone HTML, and real OSM GeoJSON routes) from tables, natural language, or ticket screenshots.",
+  "displayName": "旅图 · Travel Footprint Map",
+  "version": "3.0.0",
+  "description": "旅图 (LvTu)：零 API Key、零 Python 依赖的旅行规划与足迹制图 AI Agent Skill。支持「实时班次行程规划」与「旅游足迹可视化复盘」双模式，一键生成 2× 杂志级 PNG 地图、独立交互 HTML、真实 OSM 轨迹 GeoJSON 与可导出的行程表。",
   "logo": "assets/logo.svg",
   "homepage": "https://github.com/hw717/travel-footprint-map",
   "repository": "https://github.com/hw717/travel-footprint-map",
   "suggestedPrompts": [
-    "根据我的行程表生成一张编辑级旅游足迹图",
-    "把这段文字行程整理并绘制成真实铁路/公路/航班轨迹图",
-    "读取我上传的机票和火车票截图，直接输出高分辨率旅行足迹海报"
+    "用旅图帮我规划一趟5天川陕旅行，联网查实时高铁/航班班次和时间并画出可视化行程地图",
+    "根据我的行程表生成一张旅图编辑级旅游足迹海报",
+    "把这段文字行程整理并绘制成真实高铁/普速/自驾/航班轨迹图",
+    "读取我上传的机票和12306火车票截图，直接输出高分辨率旅图足迹海报"
   ]
 }

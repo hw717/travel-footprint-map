@@ -1,14 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/hw717/travel-footprint-map/main/skills/travel-footprint-map/templates/trip_spec.schema.json",
-  "title": "Travel Footprint Map TripSpec",
-  "description": "Canonical travel itinerary and cartographic layout specification used by both the AI Agent Skill and future Web/Mini-Program renderers.",
+  "title": "旅图 (LvTu) · Travel Footprint Map TripSpec",
+  "description": "Canonical travel itinerary, live-schedule trip plan, and cartographic layout specification used by 旅图 (LvTu) AI Agent Skill and future Web/Mini-Program renderers.",
   "type": "object",
   "required": ["title", "legs"],
   "properties": {
     "version": {
       "type": "string",
-      "default": "2.0"
+      "default": "3.0"
+    },
+    "trip_type": {
+      "type": "string",
+      "enum": ["footprint", "plan"],
+      "default": "footprint",
+      "description": "'footprint' = completed travel footprint replay; 'plan' = upcoming trip plan with live-checked schedules & transfer validation."
     },
     "title": {
       "type": "string",
@@ -82,7 +88,7 @@
     },
     "routing": {
       "type": "object",
-      "description": "v2.0 routing behavior controls (zero API keys required).",
+      "description": "v2.0+ routing behavior controls (zero API keys required).",
       "properties": {
         "auto_infer_corridor": {
           "type": "boolean",
@@ -106,6 +112,23 @@
           "default": true,
           "description": "Strictly separate Chinese high-speed rail (高铁/动车) and conventional rail (普速列车) stations and tracks so they never mix."
         }
+      }
+    },
+    "planning": {
+      "type": "object",
+      "description": "v3.0 live-schedule trip planning settings & provenance metadata.",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "start_date": { "type": ["string", "null"], "description": "Planned trip start date (YYYY-MM-DD)." },
+        "daily_start_time": { "type": "string", "default": "08:30", "description": "Default daily departure time (HH:MM) for auto-scheduled legs." },
+        "transfer_buffer_min": { "type": "integer", "default": 45, "minimum": 15, "description": "Minimum rail-to-rail or ground transfer buffer in minutes." },
+        "flight_checkin_min": { "type": "integer", "default": 150, "minimum": 60, "description": "Minimum ground-to-flight airport check-in buffer in minutes." },
+        "preference": {
+          "type": "string",
+          "enum": ["balanced", "fast", "budget", "scenic"],
+          "default": "balanced"
+        },
+        "data_as_of": { "type": ["string", "null"], "description": "Timestamp or date when live schedule data was queried (e.g., '2026-12-04')." }
       }
     },
     "stops": {
@@ -204,6 +227,27 @@
           "corridor_label": {
             "type": ["string", "null"],
             "description": "Optional subtle corridor note shown in timetable when service code is omitted (e.g., '参考高铁干线', '常用航路', '主干道规划')."
+          },
+          "schedule_source": {
+            "type": ["string", "null"],
+            "enum": ["user", "live_api", "live_web", "osrm_estimated", "estimated", null],
+            "description": "Provenance of the leg's service code & departure-arrival time (v3.0 planning mode)."
+          },
+          "duration_min": {
+            "type": ["integer", "null"],
+            "description": "Planned or routed travel duration in minutes."
+          },
+          "departure_station": {
+            "type": ["string", "null"],
+            "description": "Specific departure station or airport terminal (e.g., '北京南站', 'Zürich HB', '成都天府 T2')."
+          },
+          "arrival_station": {
+            "type": ["string", "null"],
+            "description": "Specific arrival station or airport terminal."
+          },
+          "transfer_warning": {
+            "type": ["string", "null"],
+            "description": "Optional transfer-time warning flagged by the v3.0 schedule connection validator."
           },
           "mode_label": { "type": ["string", "null"], "description": "Optional custom legend text for this mode (e.g. '城际快车 (ICE)', '大巴 (ALSA)')." },
           "code": { "type": "string", "description": "Flight/train/bus service number (e.g. 'ICE 545', 'KL 1780', 'ALSA 7780')." },

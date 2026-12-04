@@ -1,11 +1,11 @@
-# Travel Footprint Map · Editorial Travel Cartography AI Agent Skill (v2.0)
+# 旅图 (LvTu) · Travel Footprint Map (v3.0)
 
 <p align="center">
-  <img src="./assets/logo.svg" alt="Travel Footprint Map Logo" width="96" />
+  <img src="./assets/logo.svg" alt="LvTu Travel Footprint Map Logo" width="96" />
 </p>
 
 <p align="center">
-  <strong>Zero-dialogue, zero-API-key, zero-dependency AI Agent Skill that turns any itinerary into a publication-grade travel footprint poster</strong><br/>
+  <strong>Zero-dialogue, zero-API-key, zero-dependency AI Agent Skill for Live-Schedule Trip Planning & Publication-Grade Travel Footprint Cartography</strong><br/>
   Works with <b>Claude Code · OpenAI Codex · Google Antigravity · WorkBuddy · DeepSeek (Agent Mode) · Standalone CLI</b>
 </p>
 
@@ -15,23 +15,26 @@
 
 ---
 
-## What's New in v2.0
+## What's New in v3.0 — Officially Named **旅图 (LvTu)**
 
-- **Detailed Routing Without Service Numbers**: Even if you only provide Origin, Destination, and Mode (leaving flight, train, or bus numbers blank), v2.0 automatically selects the most common commercial airport pair, direct rail trunk corridor, or intercity highway — **without inventing fake flight/train numbers** (showing subtle corridor notes like `Typical HSR line` or `Typical airway`).
-- **Precision Commercial Flight Airways (No Paid API Required)**: Built-in **135+ global & China commercial airport WGS-84 coordinates** + realistic airway corridor waypoints (domestic trunk airways, Tibetan Plateau avoidance, Europe–East Asia carrier corridors, plus custom `airway_waypoints`/`via`) rendered as smooth spherical splines with zero fake synthetic distortion on single legs.
-- **Smart Self-Driving Planning (No API Key Required)**:
-  - **Natural-language trajectories**: Describe highways or scenic stops (e.g., *"drive G318 via Ya'an, Kangding, Litang, Nyingchi"* or *"along Pacific Coast Highway"*) and the agent turns it into ordered road waypoints routed on real OSM roads.
-  - **Automatic main-artery routing**: When no intermediate stops are described, OSRM (with automatic free FOSSGIS mirror failover) picks the fastest main-artery highway route (minimal detour) in native WGS-84.
-- **Strict China HSR vs. Conventional Rail Track Separation**:
-  - Built-in **70+ China railway hub HSR vs. Conventional dual-station coordinates & separate trunk graphs** + automatic chunked Overpass routing for long-distance legs.
-  - High-speed rail (`rail_hsr`) snaps to HSR stations (`Beijing South`, `Shanghai Hongqiao`, `Nanjing South`, `Wuhan`, `Guangzhou South`) and tracks (`highspeed=yes` / `maxspeed>=200`), while conventional rail (`rail_conventional`) snaps to conventional stations (`Beijing West`, `Shanghai`, `Nanjing`, `Wuchang`, `Guangzhou`) and **strictly excludes HSR tracks** so the two networks never mix.
-  - **Tip for China rail tables**: If you omit the train number (`G/D/C` vs `Z/T/K`), simply note **`HSR` / `高铁`** or **`Conventional Rail` / `普速列车`** in the last column (`Via / Notes`) or in natural language!
+- **Official Brand Name — 旅图 (LvTu · Travel Footprint Map)**: Technical repository and skill slug remain `travel-footprint-map` for seamless backward-compatible `git pull` upgrades.
+- **New Live-Schedule Trip Planning Mode (`trip_type: "plan"`)**:
+  - **Describe your trip goals or drop a draft table**: Specify dates, cities, days, transport preferences, or scenic driving hints.
+  - **Live Schedule Integration (Zero API Keys Required)**:
+    - **Global Driving / Bus / Cycling / Walking**: Direct live **OSRM** road duration & distance queries with realistic rest buffers to schedule exact `HH:MM–HH:MM` windows.
+    - **Switzerland & Alpine Cross-Border European Rail**: Direct official **SBB OpenData API** (`transport.opendata.ch`) for real-time train numbers, stations, and departure–arrival times.
+    - **China 12306 Rail (HSR / Conventional), Domestic & Global Flights**: AI Agent performs real-time **Web Search** guided by `plan_schedules.py`'s `pending_live_lookup` queries to pull actual operating train/flight numbers and times — **never fabricating fake codes** (plus optional Amadeus Self-Service API env vars for pure-CLI live flight lookups).
+  - **Automatic Transfer Validation**: Checks same-day rail-to-rail (`>= 45 min`) and ground-to-flight (`>= 150 min`) buffers and flags tight or overlapping connections.
+  - **Map + Actionable Timetable Together**: Renders a 2× editorial planning poster (with `LVTU PLAN · LIVE SCHEDULE` badge) and automatically exports ready-to-book 8-column **`.xlsx` / `.csv` / `.md` itinerary tables**!
+- **All v2.0 Precision Routing Capabilities Included**:
+  - **Code-Free Auto-Routing**: Detailed airport/rail/highway routes even when flight/train/bus numbers are omitted.
+  - **Precision Flight Airways**: 135+ built-in commercial airport coordinates + real airway corridor spherical splines.
+  - **Smart Self-Driving**: Natural-language highway/scenic descriptions or automatic fastest main-artery routing via OSRM + FOSSGIS failover.
+  - **Strict China HSR vs. Conventional Rail Separation**: 70+ dual-station hubs, strict track isolation, per-segment geometric detour/hairpin protection, and sub-second BRouter/Signal OSM rail failover. (Tip: for China rail tables without train codes, note `HSR` / `高铁` or `Conventional Rail` / `普速列车` in the last column `Via / Notes`.)
 
 ---
 
 ## Showcase
-
-> Both showcase maps below use anonymized demo itineraries and were routed & rendered end-to-end by this repo (`2×` high-DPI PNG + self-contained HTML + real OSM GeoJSON).
 
 | Landscape Layout (Multi-Mode Rail/Bus/Flight + Auto Inset + Timetable Footer) | Portrait Layout (Qinghai–Gansu Road Trip + Mountain Pass + Vertical Sidebar) |
 | :---: | :---: |
@@ -39,58 +42,35 @@
 
 ---
 
-## Highlights
-
-- **Zero-Dialogue One-Shot Workflow**: Drop an Excel/CSV/Markdown table, bullet notes, casual natural language, or ticket screenshots — with or without service codes — and receive a visually verified 2× PNG poster + standalone HTML + GeoJSON.
-- **Real Worldwide Routing (Zero API Keys)**:
-  - **Rail**: `signal.eu.org` OSM rail across Europe; strict HSR vs. Conventional station & track separation across China; chunked Overpass OSM railway Dijkstra worldwide.
-  - **Road / Bus / Car / Cycling / Hiking**: Global OSRM routing with FOSSGIS mirror failover, supporting both natural-language scenic trajectories and automatic main-artery fastest planning.
-  - **Flights / Ferries**: Exact airport coordinates + smooth spherical airway corridor splines with directional arrowheads and automatic gateway clipping (`from … / to …`).
-- **Editorial Cartographic Aesthetics**:
-  - Warm low-saturation paper atlas built on OpenFreeMap vector tiles + Natural Earth relief, dual-stroke cased routes, distinct HSR (amethyst purple) vs. Conventional Rail (steel cobalt) palettes, crisp vector country flags, italic water labels, non-overlapping reference cities, and dynamic scale bars.
-  - Auto-switches between **Landscape** (bottom timetable) and **Portrait** (right sidebar), plus automatic **Detail Inset Maps** for dense clusters.
-- **Zero Python Dependencies**: 100% Python 3.8+ standard library + local Chrome / Edge / Chromium (RFC 6455 CDP 2× capture).
-
----
-
-## Supported Input Formats
-
-1. **Default Table Format (Recommended)**: `.xlsx`, `.csv`, `.tsv`, or Markdown table (`Trip Name | Date | Day | Origin | Destination | Mode | Code (Optional) | Via / Notes`). Templates in [`skills/travel-footprint-map/templates/`](./skills/travel-footprint-map/templates/). For China rail legs without train codes, note `HSR` (`高铁`) or `Conventional Rail` (`普速列车`) in the last column (`Via / Notes`).
-2. **Structured / Semi-Structured Text**: Day-by-day notes, Markdown lists, Notion/Obsidian trip logs, JSON/YAML.
-3. **Pure Natural Language**: Describe your trip casually in Chinese or English — including scenic driving corridors or China HSR vs. conventional trains.
-4. **Images / Screenshots**: Upload flight confirmations, train booking apps (12306, DB Navigator, Trainline, Trip.com, Flighty), or table screenshots; sensitive fields (PNR, seat numbers) are ignored automatically.
-
----
-
-## Installation
+## Installation & CLI Usage
 
 ### Google Antigravity
 ```bash
 git clone https://github.com/hw717/travel-footprint-map.git ~/.gemini/config/plugins/travel-footprint-map
-# Upgrade existing install to v2.0:
+# Upgrade to LvTu v3.0:
 git -C ~/.gemini/config/plugins/travel-footprint-map pull
 ```
 
-### Claude Code
+### Claude Code / OpenAI Codex / WorkBuddy / DeepSeek
 ```bash
 claude --plugin-dir ./travel-footprint-map
-# Or install as a personal skill:
-cp -r travel-footprint-map/skills/travel-footprint-map ~/.claude/skills/travel-footprint-map
-```
-
-### OpenAI Codex CLI
-```bash
+# or
 npx skills add hw717/travel-footprint-map
 ```
+Or import `skills/travel-footprint-map/` into WorkBuddy, Cursor, Cline, Roo Code, OpenClaw, or CherryStudio.
 
-### WorkBuddy & DeepSeek
-- Import `skills/travel-footprint-map/` in WorkBuddy, Cursor, Cline, Roo Code, OpenClaw, or CherryStudio.
-- For pure web chat without local shell, ask the model to emit a `TripSpec` JSON matching `templates/trip_spec.schema.json` and run the CLI below locally.
-
-### Standalone CLI (No AI Needed)
+### Standalone CLI (Python 3.8+ stdlib + Chrome / Edge / Chromium)
 ```bash
+# Footprint Replay Mode
 python3 skills/travel-footprint-map/scripts/build_map.py itinerary.xlsx -o ./output
-python3 skills/travel-footprint-map/scripts/build_map.py itinerary.csv --trip "China Rail & Road Trip" --lang en -o ./output
+
+# Live Trip Planning Mode (live SBB + OSRM durations + transfer checks + exports .xlsx/.csv/.md)
+python3 skills/travel-footprint-map/scripts/build_map.py draft_plan.csv --plan --start-date 2026-12-20 -o ./output
+
+# Standalone schedule planner & exporter
+python3 skills/travel-footprint-map/scripts/plan_schedules.py draft_plan.json -o planned_spec.json --export-xlsx ./output/plan.xlsx
+
+# Environment & network check
 python3 skills/travel-footprint-map/scripts/check_env.py --network
 ```
 
@@ -98,11 +78,12 @@ python3 skills/travel-footprint-map/scripts/check_env.py --network
 
 ## Roadmap
 
-- [x] **v1.0**: Open-source cross-platform AI Agent Skill (zero dependencies, multi-modal inputs, worldwide real routing, adaptive landscape/portrait + insets)
-- [x] **v2.0**: Code-free auto-corridor routing, precision airport & airway corridors, natural-language / auto-arterial driving routes, strict China HSR vs. Conventional rail separation
-- [ ] **Phase 3**: Hosted **Web App** & **Mini-Program** powered by the same `TripSpec` JSON schema and MapLibre+SVG renderer
+- [x] **v1.0**: Cross-platform zero-dependency AI Agent Skill for editorial travel footprint maps
+- [x] **v2.0**: Code-free auto-routing, precision airways, smart self-driving, strict China HSR vs. Conventional rail separation & hairpin protection
+- [x] **v3.0 (旅图 / LvTu)**: Rebranded as LvTu with live-schedule trip planning, transfer validation, and exportable 8-column itinerary tables
+- [ ] **Phase 4**: Hosted **LvTu Web App** & **Mini-Program** powered by the same `TripSpec` schema and MapLibre+SVG renderer
 
 ## License & Data Attribution
 
-- Map & routing data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; vector tiles via [OpenFreeMap](https://openfreemap.org/) / OpenMapTiles / Natural Earth; routing via Signal EU OSM, Overpass API, OSRM, and FOSSGIS Routing.
+- Map & routing data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; vector tiles via [OpenFreeMap](https://openfreemap.org/) / OpenMapTiles / Natural Earth; routing & live schedule data via Signal EU OSM, BRouter, Overpass API, OSRM, FOSSGIS Routing, and Swiss OpenData Transport (SBB).
 - Code released under the [MIT License](./LICENSE).

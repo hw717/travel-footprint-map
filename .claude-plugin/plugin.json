@@ -1,7 +1,7 @@
 {
   "name": "travel-footprint-map",
-  "version": "2.0.0",
-  "description": "Zero-dialogue AI Agent Skill that turns travel tables, natural text, or ticket screenshots into editorial-grade travel footprint maps using real OSM routes and OpenFreeMap.",
+  "version": "3.0.0",
+  "description": "旅图 (Travel Footprint Map): Zero-API-key AI Agent Skill for live-schedule trip planning and publication-grade travel footprint cartography using real OSM rail/road routing and OpenFreeMap.",
   "license": "MIT",
   "skills": [
     "./skills/travel-footprint-map"

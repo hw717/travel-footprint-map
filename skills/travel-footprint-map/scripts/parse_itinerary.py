@@ -600,7 +600,8 @@ def rows_to_tripspecs(rows, trip_filter=None, default_title="旅行足迹"):
         flush_stays()
 
         spec = {
-            "version": "2.0",
+            "version": "3.0",
+            "trip_type": "footprint",
             "title": tname,
             "subtitle": format_date_range(all_dates, lang),
             "language": lang,

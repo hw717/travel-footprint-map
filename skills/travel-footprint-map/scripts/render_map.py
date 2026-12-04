@@ -481,8 +481,15 @@ def build_itinerary_items_html(spec, routes_geojson, theme, lang, layout):
         col = leg.get("color") or modes_cfg.get(mode, modes_cfg["rail"]).get("label_color", "#545049")
         note = (leg.get("notes") or "").strip()
         corridor_lbl = (leg.get("corridor_label") or "").strip()
-        if not note and corridor_lbl:
+        dep_stn = (leg.get("departure_station") or "").strip()
+        arr_stn = (leg.get("arrival_station") or "").strip()
+        if not note and dep_stn and arr_stn:
+            note = f"{dep_stn} → {arr_stn}"
+        elif not note and corridor_lbl:
             note = corridor_lbl
+        if leg.get("transfer_warning"):
+            warn_txt = f"⚠ {leg['transfer_warning']}"
+            note = f"{note} · {warn_txt}" if note else warn_txt
         raw_items.append((sort_key(leg.get("date", ""), leg.get("day_label", ""), idx), hdr, (route_str, code, right_meta, col, note)))
 
     for s_idx, st in enumerate(spec.get("stays", [])):
@@ -583,10 +590,24 @@ def build_html(spec, routes_geojson, editorial_style, theme, geo_context, layout
     )
     itin_html, ncols = build_itinerary_items_html(spec, routes_geojson, theme, lang, layout)
 
-    title = html_lib.escape(spec.get("title") or ("旅行足迹" if lang == "zh" else "Travel Footprint"))
+    title = html_lib.escape(spec.get("title") or ("旅图足迹" if lang == "zh" else "LvTu Map"))
     subtitle = html_lib.escape(spec.get("subtitle") or "")
+    is_plan = (spec.get("trip_type") == "plan")
+    plan_cfg = spec.get("planning") or {}
+    as_of = (plan_cfg.get("data_as_of") or "").strip()
+    if is_plan:
+        badge_txt = "旅图规划 · 实时参考时刻" if lang == "zh" else "LVTU PLAN · LIVE SCHEDULE"
+        plan_badge_html = f'<span class="plan-badge">{html_lib.escape(badge_txt)}</span>'
+        plan_disclaimer = (
+            f" &nbsp;|&nbsp; 旅图行程规划（班次时刻以承运商当日公布为准{(' · ' + as_of) if as_of else ''}）"
+            if lang == "zh"
+            else f" &nbsp;|&nbsp; LvTu Trip Plan (verify live carrier schedules{(' · ' + as_of) if as_of else ''})"
+        )
+    else:
+        plan_badge_html = ""
+        plan_disclaimer = ""
     attrib_html = (
-        '<div class="map-attrib">© OpenStreetMap contributors · openstreetmap.org/copyright &nbsp;|&nbsp; OpenFreeMap · OpenMapTiles · Natural Earth</div>'
+        f'<div class="map-attrib">© OpenStreetMap contributors · openstreetmap.org/copyright &nbsp;|&nbsp; OpenFreeMap · OpenMapTiles · Natural Earth{plan_disclaimer}</div>'
         if opts.get("show_attribution", True) else ""
     )
 
@@ -628,6 +649,7 @@ def build_html(spec, routes_geojson, editorial_style, theme, geo_context, layout
   </div>
   <div class="sidebar" style="width:{sidebar_w}px; height:{h}px;">
     <div class="sb-top">
+      {f'<div class="sb-badge-row">{plan_badge_html}</div>' if plan_badge_html else ''}
       <div class="sb-date">{subtitle}</div>
       <div class="sb-title-wrap"><div class="sb-title">{title}</div></div>
     </div>
@@ -657,6 +679,7 @@ def build_html(spec, routes_geojson, editorial_style, theme, geo_context, layout
       <div class="title-block">
         <div class="main-title">{title}</div>
         <div class="main-date">{subtitle}</div>
+        {plan_badge_html}
       </div>
       <div class="legend">{legend_html}</div>
     </div>
@@ -744,6 +767,12 @@ def build_html(spec, routes_geojson, editorial_style, theme, geo_context, layout
     font-size: 38px; font-weight: 500; letter-spacing: 3.5px; color: #22201D; line-height: 1.1;
   }}
   .main-date {{ font-size: 16px; font-weight: 400; color: {theme['ink_muted']}; letter-spacing: 0.5px; }}
+  .plan-badge {{
+    display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.6px;
+    color: #8C3B34; background: rgba(189, 75, 69, 0.10); border: 1px solid rgba(189, 75, 69, 0.34);
+    padding: 3px 9px; border-radius: 3px; white-space: nowrap; align-self: center;
+  }}
+  .sb-badge-row {{ display: flex; justify-content: flex-start; margin-bottom: -10px; }}
   .legend {{ display: flex; align-items: center; flex-wrap: wrap; gap: 20px; font-size: 14px; color: #35322E; justify-content: flex-end; }}
   .legend-item {{ display: flex; align-items: center; gap: 7px; white-space: nowrap; }}
 
